@@ -7,7 +7,7 @@ spec:
   interval: 1h
   retryInterval: 2m
   timeout: 5m
-  path: ./infrastructure/secrets
+  path: ./infrastructure/secrets/production
   prune: true
   sourceRef:
     kind: GitRepository
@@ -22,14 +22,14 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: infra-controllers
+  name: infra-base
   namespace: flux-system
 spec:
   dependsOn:
     - name: gateway-api-crds
     - name: infra-secrets
   interval: 10m
-  path: ./infrastructure/controllers
+  path: ./infrastructure/base
   prune: true
   sourceRef:
     kind: GitRepository
@@ -41,16 +41,16 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: infra-configs
+  name: infra-production
   namespace: flux-system
 spec:
   dependsOn:
-    - name: infra-controllers
+    - name: infra-base
   interval: 1h
   retryInterval: 2m
   timeout: 5m
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./infrastructure/configs
+  path: ./infrastructure/production
   prune: true
