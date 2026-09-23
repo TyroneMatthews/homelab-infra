@@ -3,5 +3,4 @@ kind: Kustomization
 
 resources:
   - namespace.yaml
-  - ip-pool.yaml
   - gateway.yaml
