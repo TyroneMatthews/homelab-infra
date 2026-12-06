@@ -20,4 +20,4 @@ patches:
       spec:
         infrastructure:
           labels:
-            bgp-advertise: "true"      # or "production" on the other cluster
+            bgp-advertise: "true"
