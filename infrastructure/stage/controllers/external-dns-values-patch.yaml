@@ -1,4 +1,4 @@
-# infrastructure/production/controllers/external-dns-values-patch.yaml
+# infrastructure/stage/controllers/external-dns-values-patch.yaml
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
