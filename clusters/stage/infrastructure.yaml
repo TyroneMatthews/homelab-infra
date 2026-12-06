@@ -1,7 +1,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: production-infra-crds
+  name: stage-infra-crds
   namespace: flux-system
 spec:
   interval: 1h
@@ -18,13 +18,13 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: production-infra-secrets
+  name: stage-infra-secrets
   namespace: flux-system
 spec:
   interval: 1h
   retryInterval: 2m
   timeout: 5m
-  path: ./infrastructure/secrets/production
+  path: ./infrastructure/secrets/stage
   prune: true
   sourceRef:
     kind: GitRepository
@@ -39,16 +39,16 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: production-infra-controllers
+  name: stage-infra-controllers
   namespace: flux-system
 spec:
   dependsOn:
-    - name: production-infra-crds
-    - name: production-infra-secrets
+    - name: stage-infra-crds
+    - name: stage-infra-secrets
   interval: 10m
   retryInterval: 2m
   timeout: 10m
-  path: ./infrastructure/production/controllers
+  path: ./infrastructure/stage/controllers
   prune: true
   sourceRef:
     kind: GitRepository
@@ -59,15 +59,15 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: production-infra-configs
+  name: stage-infra-configs
   namespace: flux-system
 spec:
   dependsOn:
-    - name: production-infra-controllers
+    - name: stage-infra-controllers
   interval: 10m
   retryInterval: 2m
   timeout: 5m
-  path: ./infrastructure/production/configs
+  path: ./infrastructure/stage/configs
   prune: true
   sourceRef:
     kind: GitRepository
