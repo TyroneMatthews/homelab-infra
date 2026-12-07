@@ -13,7 +13,7 @@ spec:
 
   bootstrap:
     recovery:
-      source: vaultwarden-mac
+      source: vaultwarden
       database: vaultwarden     # match the existing db/owner names
       owner: vaultwarden
       secret:
@@ -24,12 +24,12 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: vaultwarden-b2
-        serverName: vaultwarden-postgresql-p2s   # new, empty archive for P2S
+        serverName: vaultwarden-postgresql-p2s-recovery-20261207   # new, empty archive for P2S
   
   externalClusters:
-    - name: vaultwarden-mac
+    - name: vaultwarden-p2s
       plugin:
         name: barman-cloud.cloudnative-pg.io
         parameters:
           barmanObjectName: vaultwarden-b2
-          serverName: vaultwarden-postgresql     # what the Mac cluster archives to now
+          serverName: vaultwarden-postgresql-p2s     # what the Mac cluster archives to now
