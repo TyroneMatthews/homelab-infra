@@ -29,7 +29,7 @@ spec:
         SESSION_DRIVER: file
         TZ: America/New_York
     podAnnotations:
-      config-revision: "session-file-v1"
+      config-revision: "firefly-db-restore-20261207"
     additionalVolumeMounts:
       - name: sessions
         mountPath: /var/www/html/storage/framework/sessions
