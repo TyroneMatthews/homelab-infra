@@ -1,0 +1,36 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: vaultwarden-postgresql-restore
+  namespace: vaultwarden
+  labels:
+    app.kubernetes.io/part-of: vaultwarden
+spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.4-system-trixie
+  instances: 1
+  storage:
+    size: 10Gi
+    storageClass: longhorn-db
+
+  bootstrap:
+    recovery:
+      source: vaultwarden-archive
+      database: vaultwarden
+      owner: vaultwarden
+      secret:
+        name: vaultwarden-db-secret
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: vaultwarden-b2
+        serverName: vaultwarden-postgresql-restore-20261207
+
+  externalClusters:
+    - name: vaultwarden-archive
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: vaultwarden-b2
+          serverName: vaultwarden-postgresql
