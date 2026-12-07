@@ -7,7 +7,7 @@ metadata:
 
 spec:
   interval: 10m
-  path: ./apps/migration
+  path: ./apps/production
   prune: true
 
   decryption:
@@ -16,7 +16,7 @@ spec:
       name: sops-age
 
   dependsOn:
-    - name: migration-infra-configs
+    - name: production-infra-configs
 
   sourceRef:
     kind: GitRepository
