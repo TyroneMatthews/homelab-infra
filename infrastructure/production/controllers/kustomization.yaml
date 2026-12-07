@@ -4,7 +4,7 @@ kind: Kustomization
 resources:
   - ../../controllers/base
   - ../../controllers/addons/longhorn
-  - ./monitoring-namespace.yaml
+  - ../../controllers/addons/monitoring
 
 patches:
   - path: ./traefik-values-patch.yaml
