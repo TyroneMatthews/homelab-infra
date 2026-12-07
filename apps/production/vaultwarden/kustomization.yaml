@@ -9,7 +9,6 @@ resources:
   - vaultwarden-db-url.yaml
   - vw-secret.yaml
   - barman-object-store.yaml
-  - cnpg-db.yaml
   - cnpg-restore.yaml
   - vaultwarden-helmrepository.yaml
   - vaultwarden-helmrelease.yaml
