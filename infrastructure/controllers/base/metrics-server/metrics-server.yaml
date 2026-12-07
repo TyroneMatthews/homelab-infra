@@ -1,0 +1,162 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: metrics-server
+  namespace: metrics-server
+spec:
+  interval: 24h
+  url: https://kubernetes-sigs.github.io/metrics-server/
+
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: metrics-server
+  namespace: metrics-server
+spec:
+  dependsOn:
+    - name: cert-manager
+      namespace: cert-manager
+  interval: 1h
+  chart:
+    spec:
+      chart: metrics-server
+      reconcileStrategy: ChartVersion
+      sourceRef:
+        kind: HelmRepository
+        name: metrics-server
+      version: 3.14.0
+  
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    replicas: 2
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                k8s-app: metrics-server
+            topologyKey: kubernetes.io/hostname
+    apiService:
+      create: true
+      insecureSkipTLSVerify: false
+    args: []
+    containerPort: 10250
+    
+    defaultArgs:
+    - --cert-dir=/tmp
+    - --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname
+    - --kubelet-use-node-status-port
+    - --metric-resolution=15s
+    
+    image:
+      pullPolicy: IfNotPresent
+      repository: registry.k8s.io/metrics-server/metrics-server
+      tag: ""
+    
+    imagePullSecrets: []
+    
+    livenessProbe:
+      failureThreshold: 3
+      httpGet:
+        path: /livez
+        port: https
+        scheme: HTTPS
+      initialDelaySeconds: 0
+      periodSeconds: 10
+    
+    metrics:
+      enabled: false
+    
+    nodeSelector:
+      kubernetes.io/os: linux
+    
+    podDisruptionBudget:
+      enabled: true
+      minAvailable: 1
+ 
+    priorityClassName: system-cluster-critical
+    
+    rbac:
+      create: true
+      pspEnabled: false
+    
+    readinessProbe:
+      failureThreshold: 3
+      httpGet:
+        path: /readyz
+        port: https
+        scheme: HTTPS
+      initialDelaySeconds: 20
+      periodSeconds: 10
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 200Mi
+      limits:
+        cpu: 200m
+        memory: 400Mi
+
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      runAsUser: 1000
+      seccompProfile:
+        type: RuntimeDefault
+    
+    service:
+      annotations: {}
+      labels:
+        kubernetes.io/cluster-service: "true"
+        kubernetes.io/name: "Metrics-server"
+      port: 443
+      type: ClusterIP
+    
+    serviceAccount:
+      annotations: {}
+      create: true
+      name: ""
+      secrets: []
+    
+    tls:
+      certManager:
+        addInjectorAnnotations: true
+        annotations: {}
+        duration: "8760h"
+        existingIssuer:
+          enabled: false
+          kind: Issuer
+          name: my-issuer
+        labels: {}
+        renewBefore: "720h"
+      clusterDomain: cluster.local
+      existingSecret:
+        lookup: true
+        name: ""
+      helm:
+        certDurationDays: 365
+        lookup: true
+      type: cert-manager
+    
+    tmpVolume:
+      emptyDir: {}
+    
+    tolerations:
+      - effect: NoSchedule
+        key: node-role.kubernetes.io/control-plane
+        operator: Exists
+    updateStrategy: 
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
