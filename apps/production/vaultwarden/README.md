@@ -61,9 +61,10 @@ showed the recovered database owned by `vaultwarden`, the `vaultwarden` role
 present, 29 tables in the `public` schema, and `pg_is_in_recovery() = false`.
 CNPG reported the restore cluster healthy, and Vaultwarden reached 1/1 Ready.
 
-The recovery cluster currently has one instance. The original failed cluster
-and its PVC are intentionally retained until the restored service and backup
-chain have been validated further.
+The recovery cluster now has two instances: the primary and an asynchronous
+streaming standby on a separate node. CNPG reports both instances ready and
+healthy. The original failed cluster and its PVC remain intact pending explicit
+cleanup approval.
 
 ## ScheduledBackup immutability
 
@@ -79,8 +80,7 @@ The desired manifest uses a new resource name,
 `vaultwarden-b2-backup-restore`, targeting the restored cluster. Once this
 change is reconciled, Flux can create the new schedule and prune the old
 resource instead of trying to mutate its immutable cluster reference. The
-desired schedule is not suspended; the live schedule remains suspended until
-the updated manifests are reconciled.
+replacement schedule is enabled; the duplicate legacy schedule is suspended.
 
 ## Cloudflare Tunnel in production Flux
 
