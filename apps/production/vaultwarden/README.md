@@ -63,8 +63,10 @@ CNPG reported the restore cluster healthy, and Vaultwarden reached 1/1 Ready.
 
 The recovery cluster now has two instances: the primary and an asynchronous
 streaming standby on a separate node. CNPG reports both instances ready and
-healthy. The original failed cluster and its PVC remain intact pending explicit
-cleanup approval.
+healthy. The original failed cluster is no longer part of the production
+Kustomization. Its Cluster and PVC are scheduled for removal after Flux
+reconciles this manifest change; the underlying Longhorn PV uses `Retain` and
+the B2 archives are being kept.
 
 ## ScheduledBackup immutability
 
