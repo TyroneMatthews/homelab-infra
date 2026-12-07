@@ -58,7 +58,7 @@ spec:
 
       # -- Directly defined environment variables. Use this for non-secret configuration values.
       env:
-        DB_HOST: firefly-db-rw
+        DB_HOST: firefly-db-restore-rw
         DB_CONNECTION: pgsql
         DB_PORT: "5432"
         DB_DATABASE: firefly
