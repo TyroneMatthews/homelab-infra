@@ -10,7 +10,7 @@ resources:
   - importer-sessions-pvc.yaml
   - firefly-app-secret.yaml
   - firefly-db-secret.yaml
-  - firefly-dbcluster.yaml
+  - firefly-db-restore.yaml
   - backblaze-creds.yaml
   - backblaze-store-object.yaml
   - httproute.yaml
