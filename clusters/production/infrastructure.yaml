@@ -1,7 +1,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: migration-infra-crds
+  name: production-infra-crds
   namespace: flux-system
 spec:
   interval: 1h
@@ -18,13 +18,13 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: migration-infra-secrets
+  name: production-infra-secrets
   namespace: flux-system
 spec:
   interval: 1h
   retryInterval: 2m
   timeout: 5m
-  path: ./infrastructure/secrets/migration
+  path: ./infrastructure/secrets/production
   prune: true
   sourceRef:
     kind: GitRepository
@@ -39,16 +39,16 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: migration-infra-controllers
+  name: production-infra-controllers
   namespace: flux-system
 spec:
   dependsOn:
-    - name: migration-infra-crds
-    - name: migration-infra-secrets
+    - name: production-infra-crds
+    - name: production-infra-secrets
   interval: 10m
   retryInterval: 2m
   timeout: 10m
-  path: ./infrastructure/migration/controllers
+  path: ./infrastructure/production/controllers
   prune: true
   sourceRef:
     kind: GitRepository
@@ -59,15 +59,15 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: migration-infra-configs
+  name: production-infra-configs
   namespace: flux-system
 spec:
   dependsOn:
-    - name: migration-infra-controllers
+    - name: production-infra-controllers
   interval: 10m
   retryInterval: 2m
   timeout: 5m
-  path: ./infrastructure/migration/configs
+  path: ./infrastructure/production/configs
   prune: true
   sourceRef:
     kind: GitRepository
