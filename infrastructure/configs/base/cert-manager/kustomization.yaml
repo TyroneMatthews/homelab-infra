@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - clusterissuer-production.yaml
   - traefik-wildcard.yaml
+  - vaultwarden-wildcard.yaml
