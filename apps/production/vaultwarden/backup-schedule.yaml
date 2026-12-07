@@ -1,13 +1,13 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: vaultwarden-b2-backup
+  name: vaultwarden-b2-backup-restore
 spec:
   cluster:
-    name: vaultwarden-postgresql
+    name: vaultwarden-postgresql-restore
   schedule: '0 0 20 * * 1,3,5'
   backupOwnerReference: self
   method: plugin
   pluginConfiguration:
     name: barman-cloud.cloudnative-pg.io
-  suspend: true
+  suspend: false
