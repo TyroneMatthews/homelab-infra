@@ -1,7 +1,7 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: vaultwarden-b2-backup
+  name: vaultwarden-b2-backup-restore
 spec:
   cluster:
     name: vaultwarden-postgresql-restore
