@@ -28,4 +28,4 @@ spec:
             secretKeyRef:
               name: cloudflared-token
               key: token
-        restartPolicy: Always
+      restartPolicy: Always
