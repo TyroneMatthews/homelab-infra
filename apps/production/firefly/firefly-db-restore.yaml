@@ -1,0 +1,36 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: firefly-db-restore
+  namespace: firefly
+  labels:
+    app.kubernetes.io/part-of: firefly
+spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6-system-trixie
+  instances: 3
+  storage:
+    size: 5Gi
+    storageClass: longhorn-db-local
+
+  bootstrap:
+    recovery:
+      source: firefly-archive
+      database: firefly
+      owner: firefly
+      secret:
+        name: firefly-db-secret
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: firefly-b2
+        serverName: firefly-db-restore-20261207
+
+  externalClusters:
+    - name: firefly-archive
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: firefly-b2
+          serverName: firefly-db
