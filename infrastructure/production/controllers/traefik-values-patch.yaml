@@ -10,8 +10,9 @@ spec:
       replicas: 3
 
     service:
-      externalTrafficPolicy: Local
       annotations:
         lbipam.cilium.io/ips: "192.168.40.50"
       labels:
         bgp-advertise: "production"
+      spec:
+        externalTrafficPolicy: Local

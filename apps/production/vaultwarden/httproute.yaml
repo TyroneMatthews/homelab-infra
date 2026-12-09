@@ -11,25 +11,19 @@ spec:
     - websecure # Matches Traefik's internal port 80 entrypoint
     # - web # Matches Traefik's internal port 80 entrypoint
   routes:
-  - match: Host(`vaultwarden.tmatthews.casa`) && !Path(`/admin`) && !PathPrefix(`/admin/`)
-    kind: Rule
-    services:
-    - name: vaultwarden           # Your internal Kubernetes app service
-      port: 80
-  - match: Host(`vaultwarden.tmatthews.casa`) && Path(`/admin`)
-    kind: Rule
-    middlewares:
-    - name: vaultwarden-admin-home-only
-    services:
-    - name: vaultwarden
-      port: 80
-  - match: Host(`vaultwarden.tmatthews.casa`) && PathPrefix(`/admin/`)
-    kind: Rule
-    middlewares:
-    - name: vaultwarden-admin-home-only
-    services:
-    - name: vaultwarden
-      port: 80
+    - match: Host(`vaultwarden.tmatthews.casa`) && PathPrefix(`/admin`)
+      kind: Rule
+      priority: 100
+      middlewares:
+      - name: vaultwarden-admin-home-only
+      services:
+      - name: vaultwarden
+        port: 80
+    - match: Host(`vaultwarden.tmatthews.casa`)
+      kind: Rule
+      services:
+      - name: vaultwarden
+        port: 80
 
   tls:
     secretName: wildcard-tmatthews-casa-tls  # TLS secret
