@@ -13,5 +13,6 @@ resources:
   - vaultwarden-helmrepository.yaml
   - vaultwarden-helmrelease.yaml
   - httproute.yaml
+  - vaultwarden-admin-home-only.yaml
   # - https-redirect.yaml
   - backup-schedule.yaml
