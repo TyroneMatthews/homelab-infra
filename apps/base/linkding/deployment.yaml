@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: linkding
+  namespace: linkding
+  labels:
+    app: linkding
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: linkding
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: linkding
+
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 33
+        runAsGroup: 33
+        fsGroup: 33
+        seccompProfile:
+          type: RuntimeDefault
+      
+      containers:
+      - image: sissbruecker/linkding:1.47.0
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        
+        name: linkding
+        ports:
+        - containerPort: 9090
+        resources: 
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 250m
+            memory: 256Mi
+        volumeMounts:
+        - mountPath: /etc/linkding/data
+          name: linkding-data
+        env:
+        - name: LD_SUPERUSER_NAME
+          valueFrom:
+            secretKeyRef:
+              key: LD_SUPERUSER_NAME
+              name: linkding-secret
+        - name: LD_SUPERUSER_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: LD_SUPERUSER_PASSWORD
+              name: linkding-secret
+
+      volumes:
+          - name: linkding-data
+            persistentVolumeClaim:
+              claimName: linkding-data-pvc
+      
+status: {}

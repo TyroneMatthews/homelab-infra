@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: cloudflared
+  name: cf-general
   namespace: cloudflared
   labels:
-    app: cloudflared
+    app: cf-general
 spec:
   replicas: 2 # Replicas provide high availability, not load balancing
   selector:
     matchLabels:
-      app: cloudflared
+      app: cf-general
   template:
     metadata:
       labels:
-        app: cloudflared
+        app: cf-general
     spec:
       containers:
       - name: cloudflared
@@ -26,6 +26,6 @@ spec:
         - name: TUNNEL_TOKEN
           valueFrom:
             secretKeyRef:
-              name: cloudflared-token
+              name: general-cf-token
               key: token
       restartPolicy: Always
