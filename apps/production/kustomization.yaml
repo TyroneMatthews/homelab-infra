@@ -6,3 +6,5 @@ resources:
   - firefly
   - cloudflare
   - linkding
+  - monitoring
+  - investments
