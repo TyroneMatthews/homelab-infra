@@ -1,0 +1,29 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: investments-db
+  namespace: investments
+  labels:
+    app.kubernetes.io/part-of: investments
+spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6-system-trixie
+
+  instances: 3
+
+  storage:
+    size: 5Gi
+    storageClass: longhorn-db-local
+
+  bootstrap:
+    initdb:
+      database: investments
+      owner: investments_app
+      secret:
+        name: investments-db-app
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: investments-b2
+        serverName: investments-db
