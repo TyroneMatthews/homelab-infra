@@ -1,0 +1,23 @@
+apiVersion: v1
+data:
+    ACCESS_KEY_ID: ENC[AES256_GCM,data:nxZ0iPA3rz+L8M6Eg48NRduAyrtMf2oQMTss5qjuYjXCmaiVFEjogE2NZL+4KOQPHIc9sXylaWd3EW2TtMrz8iXf7/n+4jF1YPzkqDXl5ZQk7DxV,iv:c+dTStAMg9hsklUp50kuLXAARmlQhDVeKchEK8hrBik=,tag:jczTj65+led48jSyr+/mIg==,type:str]
+    ACCESS_SECRET_KEY: ENC[AES256_GCM,data:YAky22KOLradJWCVZNcgACH3THaEYcXyuNO5lq8NWIb80yxeK+KB6ksUl3M=,iv:TD4H7c+Vj2G667f3p4+nKiy4dKI+hpGo4e0Z1/grst4=,tag:9rArvTasF2CW1/opEwq2MA==,type:str]
+kind: Secret
+metadata:
+    name: investments-b2-creds
+    namespace: investments
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA0MjNnMS9GcUNWZlpvdERC
+            WmcwSloxR2F0RzMraGJLbU9wMkZ1NkFNUGlzClpPV2wwSzlkWGp1VkZiSnJMR2lr
+            RWJ4ekg2SHJwZ1BJNHdpN2JGWUFxR00KLS0tIGRyWFBSekxNajNLMitzSXhQdnFH
+            VkdWdDFWakRKZUNWbEJsWUhmZnRoSDgKf7Smx6KI/8kyxKtwNLXLwcryTCqP9Mw+
+            QLY1DRXViTBK2HpLFi1cAcMSK5daC2wdD9K6WjyML8BuJaJj+9I1Fw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1c00k2slacvsm6ntjdl0fp7u6qr882zr257yxqeqt9adqqqmuef9qnnx6zz
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-13T22:05:23Z"
+    mac: ENC[AES256_GCM,data:z1gZJuSAGyap04GIyIOpBcjedmoasi64Bq7kmf7R+RMTKoKEa48+y1LF8eBg/M0QjfRM5wFLBr4GCbX0CAkiBdXp5Owd0RJaK6fTHM+V/3ExMxMgfG078sSYx6eOp9Wh0l3PsXsEkjYLDD1Me6uKsAiFbHyFh/+nCcEzJr61ioQ=,iv:XLqsxRk5KoZHUjA5oXiSM8ZxI0PmIhBZidj2pzngl5I=,tag:HzNgHY+4Nzd3ZMt633D91A==,type:str]
+    version: 3.13.2
