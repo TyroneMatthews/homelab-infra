@@ -5,8 +5,12 @@ namespace: investments
 
 resources:
   - namespace.yaml
+  - app-env-secret.yaml
   - db-app-secret.yaml
   - backblaze-creds.yaml
   - barman-object-store.yaml
   - postgres-cluster.yaml
   - backup-schedule.yaml
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
