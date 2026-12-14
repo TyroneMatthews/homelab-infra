@@ -30,7 +30,7 @@ spec:
       initContainers:
         # Bring the schema to the image's version before the app starts (alembic reads DATABASE_URL).
         - name: migrate
-          image: ghcr.io/tyronematthews/investments-app:0.1.1   # built by .github/workflows/image.yml from git tag v0.1.1
+          image: ghcr.io/tyronematthews/investments-app:0.1.4   # built by .github/workflows/image.yml from git tag v0.1.1
           command: ["alembic", "upgrade", "head"]
           env:
             # Database: CNPG cluster investments-db. Its app secret is supplied (db-app-secret.yaml), so it has only
@@ -64,7 +64,7 @@ spec:
             limits: { memory: 256Mi }
       containers:
         - name: app
-          image: ghcr.io/tyronematthews/investments-app:0.1.1   # built by .github/workflows/image.yml from git tag v0.1.1
+          image: ghcr.io/tyronematthews/investments-app:0.1.4   # built by .github/workflows/image.yml from git tag v0.1.1
           args: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000",
                  "--proxy-headers", "--forwarded-allow-ips", "*"]
           ports:
