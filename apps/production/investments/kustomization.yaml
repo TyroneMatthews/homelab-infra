@@ -5,6 +5,7 @@ namespace: investments
 
 resources:
   - namespace.yaml
+  - ghcr-pull-secret.yaml
   - app-env-secret.yaml
   - db-app-secret.yaml
   - backblaze-creds.yaml
