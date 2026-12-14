@@ -19,7 +19,7 @@ spec:
         app.kubernetes.io/name: investments-app
     spec:
       imagePullSecrets:
-        - name: ghcr-pull
+        - name: ghcr-pull       # ghcr-pull-secret.yaml; not needed if you make the package public
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001    # the image's user (Dockerfile)
@@ -30,14 +30,25 @@ spec:
       initContainers:
         # Bring the schema to the image's version before the app starts (alembic reads DATABASE_URL).
         - name: migrate
-          image: ghcr.io/tyronematthews/investments-app:0.1.0
+          image: ghcr.io/tyronematthews/investments-app:0.1.1   # built by .github/workflows/image.yml from git tag v0.1.1
           command: ["alembic", "upgrade", "head"]
           env:
-            - name: DATABASE_URL
+            # Database: CNPG cluster investments-db. Its app secret is supplied (db-app-secret.yaml), so it has only
+            # username/password, no "uri"; the app builds the connection from these parts.
+            - name: DB_HOST
+              value: investments-db-rw         # CNPG read-write service
+            - name: DB_NAME
+              value: investments
+            - name: DB_USER
               valueFrom:
                 secretKeyRef:
-                  name: investments-db-app     # CHECK: CNPG's "<cluster name>-app" secret (key "uri")
-                  key: uri
+                  name: investments-db-app
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: investments-db-app
+                  key: password
             - name: PYTHONDONTWRITEBYTECODE
               value: "1"
           securityContext:
@@ -53,18 +64,29 @@ spec:
             limits: { memory: 256Mi }
       containers:
         - name: app
-          image: ghcr.io/tyronematthews/investments-app:0.1.0
+          image: ghcr.io/tyronematthews/investments-app:0.1.1   # built by .github/workflows/image.yml from git tag v0.1.1
           args: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000",
                  "--proxy-headers", "--forwarded-allow-ips", "*"]
           ports:
             - name: http
               containerPort: 8000
           env:
-            - name: DATABASE_URL
+            # Database: CNPG cluster investments-db. Its app secret is supplied (db-app-secret.yaml), so it has only
+            # username/password, no "uri"; the app builds the connection from these parts.
+            - name: DB_HOST
+              value: investments-db-rw         # CNPG read-write service
+            - name: DB_NAME
+              value: investments
+            - name: DB_USER
               valueFrom:
                 secretKeyRef:
-                  name: investments-db-app     # CHECK: same secret as above
-                  key: uri
+                  name: investments-db-app
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: investments-db-app
+                  key: password
             - name: FINNHUB_API_KEY
               valueFrom:
                 secretKeyRef:
