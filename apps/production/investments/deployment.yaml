@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: investments-app
+  namespace: investments
+  labels:
+    app.kubernetes.io/name: investments-app
+spec:
+  # Exactly one: the market-data refresh guards against running twice with an in-process lock.
+  replicas: 1
+  strategy:
+    type: Recreate          # never two pods (and two migrations) at once
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: investments-app
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: investments-app
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001    # the image's user (Dockerfile)
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Bring the schema to the image's version before the app starts (alembic reads DATABASE_URL).
+        - name: migrate
+          image: investments-app
+          command: ["alembic", "upgrade", "head"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: investments-db-app     # CHECK: CNPG's "<cluster name>-app" secret (key "uri")
+                  key: uri
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 256Mi }
+      containers:
+        - name: app
+          image: investments-app
+          args: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000",
+                 "--proxy-headers", "--forwarded-allow-ips", "*"]
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: investments-db-app     # CHECK: same secret as above
+                  key: uri
+            - name: FINNHUB_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: investments-app-env
+                  key: FINNHUB_API_KEY
+                  optional: true               # without it the app runs; Analysis says what's missing
+            - name: SEC_USER_AGENT
+              valueFrom:
+                secretKeyRef:
+                  name: investments-app-env
+                  key: SEC_USER_AGENT
+                  optional: true
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }      # checks the database too
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }     # process only: a DB blip doesn't restart the pod
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { memory: 512Mi }                   # SEC filing files are a few MB each while parsed
+      volumes:
+        - name: tmp
+          emptyDir: {}
