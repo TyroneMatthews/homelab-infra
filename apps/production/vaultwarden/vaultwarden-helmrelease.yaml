@@ -27,7 +27,7 @@ spec:
       tag: "1.37.1"
     env:
       ROCKET_PORT: "8080"
-      SIGNUPS_ALLOWED: "false"
+    signupsAllowed: false
     websocket:
       enabled: true
     webVaultEnabled: true
