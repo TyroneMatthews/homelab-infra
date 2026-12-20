@@ -1,0 +1,7 @@
+misconfigurations:
+  - id: KSV-0014
+    paths:
+      - apps/base/linkding/deployment.yaml
+    statement: >-
+      linkding writes to its data dir and temp paths; needs emptyDir mounts
+      before readOnlyRootFilesystem can be enabled. Tracked as follow-up.
