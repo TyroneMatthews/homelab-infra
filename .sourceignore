@@ -1,0 +1,4 @@
+# Not part of any Flux source artifact.
+/k8s-test/
+/docs/
+gitleaks-report.json

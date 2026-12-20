@@ -1,3 +1,5 @@
+# PSA privileged is required here: helper pods create hostPath volumes.
+# Stage cluster only; keep prod off local-path.
 apiVersion: v1
 kind: Namespace
 metadata:

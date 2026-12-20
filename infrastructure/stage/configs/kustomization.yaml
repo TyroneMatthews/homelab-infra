@@ -21,3 +21,21 @@ patches:
         infrastructure:
           labels:
             bgp-advertise: "true"
+
+  - target:
+      group: gateway.networking.k8s.io
+      version: v1
+      kind: Gateway
+      name: internal-gateway
+    patch: |-
+      - op: replace
+        path: /spec/listeners/0/allowedRoutes
+        value:
+          namespaces:
+            from: Selector
+            selector:
+              matchExpressions:
+                - key: kubernetes.io/metadata.name
+                  operator: In
+                  values:
+                    - firefly
