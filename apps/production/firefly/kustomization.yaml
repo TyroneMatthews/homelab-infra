@@ -14,3 +14,4 @@ resources:
   - backblaze-creds.yaml
   - backblaze-store-object.yaml
   - httproute.yaml
+  - network-policy.yaml

@@ -16,3 +16,4 @@ resources:
   - vaultwarden-admin-home-only.yaml
   # - https-redirect.yaml
   - backup-schedule.yaml
+  - network-policy.yaml

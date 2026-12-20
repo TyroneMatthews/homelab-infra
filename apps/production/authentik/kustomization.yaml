@@ -9,6 +9,7 @@ resources:
   - barman-object-storage.yaml
   - cluster-cnpg.yaml
   - httpRoute.yaml
+  - network-policy.yaml
 
 configMapGenerator:
   - name: authentik-production-values
