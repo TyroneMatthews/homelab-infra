@@ -1,0 +1,62 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: authentik
+  namespace: authentik
+  labels:
+    app.kubernetes.io/part-of: authentik
+spec:
+  chart:
+    spec:
+      chart: authentik
+      reconcileStrategy: ChartVersion
+      sourceRef:
+        kind: HelmRepository
+        name: authentik-repo
+      version: '2026.11.1'
+  interval: 1h
+  values:
+    global:
+      deploymentStrategy:
+        type: RollingUpdate
+        rollingUpdate:
+          maxSurge: 25%
+          maxUnavailable: 25%
+
+      # -- Toggle and define pod-level security context.
+      # @default -- `{}` (See [values.yaml])
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+
+    postgresql:
+      enabled: false
+    
+    authentik:
+      error_reporting:
+        enabled: true
+
+    server:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          memory: 512Mi
+
+      ingress:
+        enabled: false
+        annotations: {}
+        hosts: []
+        tls: []
+
+      route:
+        main:
+          enabled: false
+          annotations: {}
+          hostnames: []
+          parentRefs: []
+          filters: []
+          additionalRules: []

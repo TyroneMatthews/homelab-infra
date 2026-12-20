@@ -1,0 +1,32 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: authentik-db
+  namespace: authentik
+  labels:
+    app.kubernetes.io/part-of: authentik
+spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6-system-trixie
+
+  instances: 3
+
+  storage:
+    size: 5Gi
+    storageClass: longhorn-db-local
+
+  bootstrap:
+    initdb:
+      database: authentik
+      owner: authentik_app
+      secret:
+        name: authentik-db-secrets
+    postgresql:
+        parameters:
+            max_connections: "500"
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: authentik-b2
+        serverName: authentik-db

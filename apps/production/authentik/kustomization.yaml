@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: authentik
+
+resources:
+  - ../../base/authentik
+  - secret-key.yaml
+  - authentik-db-secrets.yaml
+  - barman-object-storage.yaml
+  - cluster-cnpg.yaml
+
+configMapGenerator:
+  - name: authentik-production-values
+    files:
+      - values.yaml=hl-authentik-values.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+patches:
+  - target:
+      group: helm.toolkit.fluxcd.io
+      version: v2
+      kind: HelmRelease
+      name: authentik
+    patch: |-
+      - op: add
+        path: /spec/valuesFrom
+        value:
+          - kind: ConfigMap
+            name: authentik-production-values
+            valuesKey: values.yaml
