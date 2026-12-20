@@ -3,3 +3,4 @@ kind: Kustomization
 
 resources:
   - dashboard-ingress.yaml
+  - dashboard-home-only.yaml
