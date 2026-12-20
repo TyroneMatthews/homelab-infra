@@ -20,9 +20,10 @@ spec:
       owner: authentik_app
       secret:
         name: authentik-db-secrets
-    postgresql:
-        parameters:
-            max_connections: "500"
+
+  postgresql:
+    parameters:
+      max_connections: "500"
 
   plugins:
     - name: barman-cloud.cloudnative-pg.io
