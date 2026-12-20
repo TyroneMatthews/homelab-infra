@@ -110,6 +110,16 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: cloudnative-pg
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloudnative-pg
+      ports:
+        - protocol: TCP
+          port: 8000
+    - from:
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: monitoring
           podSelector:
             matchLabels:
@@ -140,6 +150,7 @@ spec:
   ingress:
     - fromEntities:
         - host
+        - ingress
       toPorts:
         - ports:
             - port: "8000"
@@ -183,6 +194,13 @@ spec:
       toPorts:
         - ports:
             - port: "443"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver
+        - host
+      toPorts:
+        - ports:
+            - port: "6443"
               protocol: TCP
     - toFQDNs:
         - matchName: s3.us-east-005.backblazeb2.com

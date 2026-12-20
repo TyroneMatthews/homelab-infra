@@ -69,6 +69,7 @@ spec:
   ingress:
     - fromEntities:
         - host
+        - ingress
       toPorts:
         - ports:
             - port: "9090"
