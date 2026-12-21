@@ -94,7 +94,7 @@ spec:
             # - name: SMTP_HOST
             #   valueFrom: { secretKeyRef: { name: vaultwarden-credentials, key: SMTP_HOST } }
             # - name: SMTP_FROM
-            #   value: "vaultwarden@omnissa.com"
+            #   value: "vaultwarden@domain.com"
             # - name: SMTP_PORT
             #   value: "587"
             # - name: SMTP_SECURITY
