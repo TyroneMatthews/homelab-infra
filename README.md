@@ -150,4 +150,4 @@ Postgres workloads get backed up to Backblaze B2, and I test restores using the 
 
 ## 📚 Documentation
 
-Runbooks and troubleshooting notes (Talos rebuilds, Cilium Gateway, Cloudflare Tunnel/Traefik, Postgres restores, storage and network testing) are under [`docs/`](docs/).
+Architecture diagrams are in [`docs/architecture/`](docs/architecture/).
