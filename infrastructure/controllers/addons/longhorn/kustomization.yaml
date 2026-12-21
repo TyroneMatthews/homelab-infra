@@ -6,4 +6,4 @@ resources:
   - longhorn.yaml
   - storageclass.yaml
   - strictStorageClass.yaml
-  - httproute.yaml
+  # - httproute.yaml

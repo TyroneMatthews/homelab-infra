@@ -3,3 +3,4 @@
 /docs/
 gitleaks-report.json
 .sops.yaml
+infrastructure/controllers/addons/longhorn/httproute.yaml
