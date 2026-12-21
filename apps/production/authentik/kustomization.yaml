@@ -6,6 +6,7 @@ resources:
   - ../../base/authentik
   - secret-key.yaml
   - authentik-db-secrets.yaml
+  - backblaze-creds.yaml
   - barman-object-storage.yaml
   - cluster-cnpg.yaml
   - httpRoute.yaml

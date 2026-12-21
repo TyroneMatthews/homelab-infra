@@ -4,6 +4,44 @@ namespace: linkding
 
 resources: 
   - ../../base/linkding
+  - linkding-pgsql-secret.yaml
+  - cnpg-cluster.yaml
   - storage.yaml
   - httproute.yaml
   - network-policy.yaml
+
+patches:
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: linkding
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: linkding
+      spec:
+        template:
+          spec:
+            containers:
+              - name: linkding
+                env:
+                  - name: LD_DB_ENGINE
+                    value: postgres
+                  - name: LD_DB_HOST
+                    value: linkding-postgres-rw
+                  - name: LD_DB_PORT
+                    value: "5432"
+                  - name: LD_DB_DATABASE
+                    value: linkding
+                  - name: LD_DB_USER
+                    valueFrom:
+                      secretKeyRef:
+                        name: linkding-postgres-app
+                        key: username
+                  - name: LD_DB_PASSWORD
+                    valueFrom:
+                      secretKeyRef:
+                        name: linkding-postgres-app
+                        key: password
