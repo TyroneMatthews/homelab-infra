@@ -3,3 +3,5 @@ kind: Kustomization
 
 resources: 
   - grafana-httproute.yaml
+  - hubble-httproute.yaml
+  - hubble-referencegrant.yaml
