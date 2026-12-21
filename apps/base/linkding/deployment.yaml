@@ -19,6 +19,7 @@ spec:
         app: linkding
 
     spec:
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 33
@@ -31,6 +32,7 @@ spec:
       - image: sissbruecker/linkding:1.47.0
         securityContext:
           allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
           capabilities:
             drop: ["ALL"]
         
@@ -47,6 +49,8 @@ spec:
         volumeMounts:
         - mountPath: /etc/linkding/data
           name: linkding-data
+        - mountPath: /tmp
+          name: tmp
         env:
         - name: LD_SUPERUSER_NAME
           valueFrom:
@@ -63,5 +67,7 @@ spec:
           - name: linkding-data
             persistentVolumeClaim:
               claimName: linkding-data-pvc
+          - name: tmp
+            emptyDir: {}
       
 status: {}

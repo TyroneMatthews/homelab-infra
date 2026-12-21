@@ -27,6 +27,7 @@ spec:
         fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
+      automountServiceAccountToken: false
       initContainers:
         # Bring the schema to the image's version before the app starts (alembic reads DATABASE_URL).
         - name: migrate
