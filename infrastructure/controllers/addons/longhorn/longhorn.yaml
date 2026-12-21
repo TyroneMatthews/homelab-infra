@@ -25,6 +25,21 @@ spec:
         kind: HelmRepository
         name: longhorn-repo
 
+  # SEC-002: Remove standing cluster-admin access
+  # Support bundle collection requires temporary restoration.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: rbac.authorization.k8s.io
+              version: v1
+              kind: ClusterRoleBinding
+              name: longhorn-support-bundle
+            patch: |
+              - op: replace
+                path: /subjects
+                value: []
+
   values:
     preUpgradeChecker:
       jobEnabled: false
