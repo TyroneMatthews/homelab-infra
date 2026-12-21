@@ -108,7 +108,7 @@ Secrets are encrypted using SOPS and age prior to commit, with Flux decrypting t
 | Barman Cloud Plugin    | PostgreSQL backup to object storage |
 | Backblaze B2           | Off-site PostgreSQL backup storage  |
 
-Postgres workloads get backed up to Backblaze B2, and I test restores using the manifests under `k8s-test/`.
+Postgres workloads get backed up to Backblaze B2, and I test restores using the manifests.
 
 ### Applications
 
@@ -143,8 +143,7 @@ Postgres workloads get backed up to Backblaze B2, and I test restores using the 
 │   └── secrets
 │       ├── migration
 │       └── production
-├── docs                    # runbooks & troubleshooting guides
-└── k8s-test
+├── docs                    # architecture design
 ```
 
 ---
