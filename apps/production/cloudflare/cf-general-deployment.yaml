@@ -37,4 +37,13 @@ spec:
             secretKeyRef:
               name: general-cf-token
               key: token
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 20241
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+          successThreshold: 1
       restartPolicy: Always
