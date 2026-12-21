@@ -16,6 +16,19 @@ spec:
   interval: 1h
   driftDetection:
     mode: enabled
+  # SEC-008.5: Disable unnecessary Kubernetes API credentials.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: apps
+              version: v1
+              kind: Deployment
+              name: firefly-iii
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
   values:
     replicaCount: 1
     deploymentStrategyType: RollingUpdate

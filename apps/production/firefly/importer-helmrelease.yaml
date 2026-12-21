@@ -7,6 +7,19 @@ spec:
   interval: 1h
   driftDetection:
     mode: enabled
+  # SEC-008.6: Disable unnecessary Kubernetes API credentials.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: apps
+              version: v1
+              kind: Deployment
+              name: firefly-importer
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
   chart:
     spec:
       chart: importer
