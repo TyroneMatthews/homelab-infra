@@ -72,7 +72,6 @@ spec:
               protocol: TCP
     - toCIDR:
         - 192.168.40.50/32
-        - 192.168.40.51/32
       toPorts:
         - ports:
             - port: "80"
