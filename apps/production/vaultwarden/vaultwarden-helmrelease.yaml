@@ -20,6 +20,22 @@ spec:
         name: vaultwarden
         namespace: vaultwarden
       interval: 1h
+
+   # SEC-008.1: Disable unnecessary Kubernetes API credentials.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: apps
+              version: v1
+              kind: Deployment
+              name: vaultwarden
+              namespace: vaultwarden
+            patch: |
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
+
   values:
     fullnameOverride: vaultwarden
     domain: "https://vaultwarden.tmatthews.casa"
