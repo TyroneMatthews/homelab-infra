@@ -10,20 +10,9 @@ additionalArguments:
 deployment:
   enabled: true
   kind: Deployment
-  replicas: 2
-  revisionHistoryLimit: null
+  replicas: 3
+  minReadySeconds: 10
   terminationGracePeriodSeconds: 60
-  affinity:
-    podAntiAffinity:
-      requiredDuringSchedulingIgnoredDuringExecution:
-        - labelSelector:
-            matchExpressions:
-              - key: app.kubernetes.io/name
-                operator: In
-                values:
-                  - traefik
-          topologyKey: "kubernetes.io/hostname"
-
   readinessPath: "/ping"
   livenessPath: "/ping"
   annotations: {}
@@ -32,9 +21,30 @@ deployment:
   podLabels: {}
   initContainers: []
 
+# SEC-015: Distribute Traefik replicas across nodes.
+affinity: {}
+
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: DoNotSchedule
+    nodeAffinityPolicy: Honor
+    nodeTaintsPolicy: Honor
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: traefik
+        app.kubernetes.io/instance: traefik-traefik
+
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
 podDisruptionBudget:
   enabled: true
-  minAvailable: 1
+  minAvailable: 2
+  maxUnavailable: null
 
 ingressRoute:
   dashboard:
