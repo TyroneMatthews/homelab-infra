@@ -47,3 +47,40 @@ patches:
                     - linkding
                     - monitoring
                     - longhorn-system
+
+  - target:
+      group: gateway.networking.k8s.io
+      version: v1
+      kind: Gateway
+      name: public-gateway
+    patch: |-
+      apiVersion: gateway.networking.k8s.io/v1
+      kind: Gateway
+      metadata:
+        name: public-gateway
+        namespace: gateway-system
+      spec:
+        infrastructure:
+          labels:
+            bgp-advertise: "production"
+          annotations:
+            lbipam.cilium.io/ips: "192.168.40.52"
+
+  - target:
+      group: gateway.networking.k8s.io
+      version: v1
+      kind: Gateway
+      name: public-gateway
+    patch: |-
+      - op: replace
+        path: /spec/listeners/0/allowedRoutes
+        value:
+          namespaces:
+            from: Selector
+            selector:
+              matchExpressions:
+                - key: kubernetes.io/metadata.name
+                  operator: In
+                  values:
+                    - cloudflared
+                    - linkding
