@@ -127,6 +127,7 @@ rbac:  # @schema additionalProperties: false
 
 service:
   enabled: true
-  type: LoadBalancer
   single: true
-  externalTrafficPolicy: Local
+  spec:
+    type: LoadBalancer
+    externalTrafficPolicy: Local
