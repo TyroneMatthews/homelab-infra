@@ -43,6 +43,15 @@ spec:
         - ports:
             - {port: "9000", protocol: TCP}
 
+    # Apps behind the Authentik proxy
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: investments
+            app.kubernetes.io/name: investments-app
+      toPorts:
+        - ports:
+            - {port: "8000", protocol: TCP}
+
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
