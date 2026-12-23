@@ -4,6 +4,7 @@ kind: Kustomization
 resources: 
   - namespace.yaml
   - longhorn.yaml
-  - storageclass.yaml
-  - strictStorageClass.yaml
+  - longhorn-db-local-sc.yaml
+  - longhorn-db-sc.yaml
   # - httproute.yaml
+  - longhorn-app-sc.yaml
