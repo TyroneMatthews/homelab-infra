@@ -1,0 +1,33 @@
+# Limits port 8443 on the Cilium gateways to the home network.
+# Client IPs are only visible at the gateway. Pods behind it see Cilium's
+# "ingress" identity instead, so this can't be done in an app's own policy.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: gateway-admin-port-home-only
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: reserved:ingress
+        operator: Exists
+
+  # All gateways share this identity. Without this setting, every one of them
+  # would block all traffic that isn't explicitly allowed.
+  enableDefaultDeny:
+    ingress: false
+
+  ingressDeny:
+    - fromCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 192.168.10.0/24
+      toPorts:
+        - ports:
+            - {port: "8443", protocol: TCP}
+
+    # Pods and nodes aren't covered by CIDR rules
+    - fromEntities:
+        - cluster
+      toPorts:
+        - ports:
+            - {port: "8443", protocol: TCP}
