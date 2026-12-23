@@ -4,7 +4,7 @@ metadata:
   name:                               # Place name that you want for the ingressRoute here
   namespace:                          # Place namespace where the ingressRoute will be deployed
   annotations:
-    external-dns.alpha.kubernetes.io/target: "192.168.40.50" # Needed for external-dns to create the correct DNS record in Technitium DNS
+    external-dns.alpha.kubernetes.io/target: "xxx.xxx.xx.50" # Needed for external-dns to create the correct DNS record in Technitium DNS
 spec:
   ingressClassName: traefik
   entryPoints:
