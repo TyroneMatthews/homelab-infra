@@ -17,3 +17,7 @@ resources:
   # - https-redirect.yaml
   - backup-schedule.yaml
   - network-policy.yaml
+
+components:
+  - ../../components/network-policies/baseline
+  - ../../components/network-policies/cnpg

@@ -6,3 +6,6 @@ resources:
   - ../../base/cloudflare-tunnel
   - cf-general-deployment.yaml
   - network-policy.yaml
+
+components:
+  - ../../components/network-policies/baseline

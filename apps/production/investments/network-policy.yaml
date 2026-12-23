@@ -1,232 +1,49 @@
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: default-deny
-spec:
-  podSelector: {}
-  policyTypes:
-    - Ingress
-    - Egress
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-dns
-spec:
-  podSelector: {}
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: kube-system
-          podSelector:
-            matchLabels:
-              k8s-app: kube-dns
-      ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-investments-database
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/name: investments-app
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: investments-db
-      ports:
-        - protocol: TCP
-          port: 5432
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-investments-ingress
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/name: investments-app
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: gateway-system
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: traefik
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: cloudflared
-      ports:
-        - protocol: TCP
-          port: 8000
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-investments-database-cluster
-spec:
-  podSelector:
-    matchLabels:
-      cnpg.io/cluster: investments-db
-  policyTypes:
-    - Ingress
-    - Egress
-  ingress:
-    - from:
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: investments-app
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: investments-db
-      ports:
-        - protocol: TCP
-          port: 5432
-    - from:
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: investments-db
-      ports:
-        - protocol: TCP
-          port: 8000
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: cloudnative-pg
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: cloudnative-pg
-      ports:
-        - protocol: TCP
-          port: 8000
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: monitoring
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: prometheus
-      ports:
-        - protocol: TCP
-          port: 9187
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: investments-db
-      ports:
-        - protocol: TCP
-          port: 5432
-        - protocol: TCP
-          port: 8000
-
----
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: allow-investments-gateway
+  name: investments
 spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: investments-app
+
   ingress:
+    # Cilium Gateway API traffic
     - fromEntities:
         - host
         - ingress
       toPorts:
         - ports:
-            - port: "8000"
-              protocol: TCP
+            - {port: "8000", protocol: TCP}
 
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: allow-investments-api-egress
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: investments-app
   egress:
+    # Database
+    - toEndpoints:
+        - matchExpressions:
+            - key: cnpg.io/cluster
+              operator: Exists
+      toPorts:
+        - ports:
+            - {port: "5432", protocol: TCP}
+
+    # DNS inspection, required by toFQDNs below
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kube-system
             k8s:k8s-app: kube-dns
       toPorts:
         - ports:
-            - port: "53"
-              protocol: ANY
+            - {port: "53", protocol: ANY}
           rules:
             dns:
               - matchPattern: "*"
+
+    # Market data
     - toFQDNs:
-        - matchName: api.finnhub.io
         - matchName: finnhub.io
         - matchPattern: "*.finnhub.io"
         - matchName: sec.gov
-        - matchName: data.sec.gov
-        - matchName: www.sec.gov
         - matchPattern: "*.sec.gov"
       toPorts:
         - ports:
-            - port: "443"
-              protocol: TCP
-
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: allow-investments-database-egress
-spec:
-  endpointSelector:
-    matchLabels:
-      cnpg.io/cluster: investments-db
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
-    - toEntities:
-        - kube-apiserver
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
-    - toEntities:
-        - kube-apiserver
-        - host
-      toPorts:
-        - ports:
-            - port: "6443"
-              protocol: TCP
-    - toFQDNs:
-        - matchName: s3.us-east-005.backblazeb2.com
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
+            - {port: "443", protocol: TCP}

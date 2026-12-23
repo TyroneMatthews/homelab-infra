@@ -1,267 +1,70 @@
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: default-deny
-spec:
-  podSelector: {}
-  policyTypes:
-    - Ingress
-    - Egress
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-dns
-spec:
-  podSelector: {}
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: kube-system
-          podSelector:
-            matchLabels:
-              k8s-app: kube-dns
-      ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-firefly-database
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/instance: firefly-iii
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: firefly-db-restore
-      ports:
-        - protocol: TCP
-          port: 5432
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-firefly-importer-internal
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/instance: firefly-importer
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/instance: firefly-iii
-      ports:
-        - protocol: TCP
-          port: 8080
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-firefly-ingress
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/instance: firefly-iii
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: gateway-system
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: traefik
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: cloudflared
-      ports:
-        - protocol: TCP
-          port: 8080
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-firefly-importer-ingress
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/instance: firefly-importer
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: gateway-system
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: traefik
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: cloudflared
-      ports:
-        - protocol: TCP
-          port: 8080
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-firefly-database-cluster
-spec:
-  podSelector:
-    matchLabels:
-      cnpg.io/cluster: firefly-db-restore
-  policyTypes:
-    - Ingress
-    - Egress
-  ingress:
-    - from:
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/instance: firefly-iii
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: firefly-db-restore
-      ports:
-        - protocol: TCP
-          port: 5432
-    - from:
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: firefly-db-restore
-      ports:
-        - protocol: TCP
-          port: 8000
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: cloudnative-pg
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: cloudnative-pg
-      ports:
-        - protocol: TCP
-          port: 8000
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: monitoring
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: prometheus
-      ports:
-        - protocol: TCP
-          port: 9187
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: firefly-db-restore
-      ports:
-        - protocol: TCP
-          port: 5432
-        - protocol: TCP
-          port: 8000
-
----
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: allow-firefly-gateway
+  name: firefly
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: firefly-iii
+
   ingress:
+    # Cilium Gateway API traffic
     - fromEntities:
         - host
         - ingress
       toPorts:
         - ports:
-            - port: "8080"
-              protocol: TCP
+            - {port: "8080", protocol: TCP}
+
+  egress:
+    # Database
+    - toEndpoints:
+        - matchExpressions:
+            - key: cnpg.io/cluster
+              operator: Exists
+      toPorts:
+        - ports:
+            - {port: "5432", protocol: TCP}
 
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: allow-firefly-importer-web-egress
+  name: firefly-importer
 spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: firefly-importer
+
+  ingress:
+    # Cilium Gateway API traffic
+    - fromEntities:
+        - host
+        - ingress
+      toPorts:
+        - ports:
+            - {port: "8080", protocol: TCP}
+
   egress:
+    # Firefly III
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: firefly-iii
+      toPorts:
+        - ports:
+            - {port: "8080", protocol: TCP}
+
+    # Bank data providers
     - toEntities:
         - world
       toPorts:
         - ports:
-            - port: "80"
-              protocol: TCP
-            - port: "443"
-              protocol: TCP
+            - {port: "80", protocol: TCP}
+            - {port: "443", protocol: TCP}
+
+    # internal-gateway
     - toCIDR:
         - 192.168.40.51/32
       toPorts:
         - ports:
-            - port: "443"
-              protocol: TCP
-
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: allow-firefly-database-egress
-spec:
-  endpointSelector:
-    matchLabels:
-      cnpg.io/cluster: firefly-db-restore
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-          rules:
-            dns:
-              - matchPattern: "*"
-    - toEntities:
-        - kube-apiserver
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
-    - toEntities:
-        - kube-apiserver
-        - host
-      toPorts:
-        - ports:
-            - port: "6443"
-              protocol: TCP
-    - toFQDNs:
-        - matchName: s3.us-east-005.backblazeb2.com
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
+            - {port: "443", protocol: TCP}
