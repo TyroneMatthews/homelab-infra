@@ -5,7 +5,7 @@ metadata:
   namespace: myapp
 spec:
   parentRefs:
-    - name: internal-gateway
+    - name: internal-gateway     # Place the name of the gateway that you want to use for this HTTPRoute here
       namespace: gateway-system
       sectionName: https
   
