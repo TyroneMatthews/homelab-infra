@@ -15,3 +15,7 @@ resources:
   - backblaze-store-object.yaml
   - httproute.yaml
   - network-policy.yaml
+
+components:
+  - ../../components/network-policies/baseline
+  - ../../components/network-policies/cnpg

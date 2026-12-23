@@ -12,6 +12,10 @@ resources:
   - httpRoute.yaml
   - network-policy.yaml
 
+components:
+  - ../../components/network-policies/baseline
+  - ../../components/network-policies/cnpg
+
 configMapGenerator:
   - name: authentik-production-values
     files:
