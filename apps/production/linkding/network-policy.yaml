@@ -1,208 +1,35 @@
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: default-deny
-spec:
-  podSelector: {}
-  policyTypes:
-    - Ingress
-    - Egress
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-dns
-spec:
-  podSelector: {}
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: kube-system
-          podSelector:
-            matchLabels:
-              k8s-app: kube-dns
-      ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-linkding-database
-spec:
-  podSelector:
-    matchLabels:
-      app: linkding
-  policyTypes:
-    - Egress
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: linkding-postgres
-      ports:
-        - protocol: TCP
-          port: 5432
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-linkding-ingress
-spec:
-  podSelector:
-    matchLabels:
-      app: linkding
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: gateway-system
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: traefik
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: cloudflared
-      ports:
-        - protocol: TCP
-          port: 9090
-
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-linkding-database-cluster
-spec:
-  podSelector:
-    matchLabels:
-      cnpg.io/cluster: linkding-postgres
-  policyTypes:
-    - Ingress
-    - Egress
-  ingress:
-    - from:
-        - podSelector:
-            matchLabels:
-              app: linkding
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: linkding-postgres
-      ports:
-        - protocol: TCP
-          port: 5432
-    - from:
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: linkding-postgres
-      ports:
-        - protocol: TCP
-          port: 8000
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: cloudnative-pg
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: cloudnative-pg
-      ports:
-        - protocol: TCP
-          port: 8000
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: monitoring
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: prometheus
-      ports:
-        - protocol: TCP
-          port: 9187
-  egress:
-    - to:
-        - podSelector:
-            matchLabels:
-              cnpg.io/cluster: linkding-postgres
-      ports:
-        - protocol: TCP
-          port: 5432
-        - protocol: TCP
-          port: 8000
-
----
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: allow-linkding-gateway
+  name: linkding
 spec:
   endpointSelector:
     matchLabels:
       app: linkding
+
   ingress:
+    # Cilium Gateway API traffic
     - fromEntities:
         - host
         - ingress
       toPorts:
         - ports:
-            - port: "9090"
-              protocol: TCP
+            - {port: "9090", protocol: TCP}
 
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: allow-linkding-web-egress
-spec:
-  endpointSelector:
-    matchLabels:
-      app: linkding
   egress:
+    # Database
+    - toEndpoints:
+        - matchExpressions:
+            - key: cnpg.io/cluster
+              operator: Exists
+      toPorts:
+        - ports:
+            - {port: "5432", protocol: TCP}
+
+    # Bookmark metadata
     - toEntities:
         - world
       toPorts:
         - ports:
-            - port: "80"
-              protocol: TCP
-            - port: "443"
-              protocol: TCP
-
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: allow-linkding-database-egress
-spec:
-  endpointSelector:
-    matchLabels:
-      cnpg.io/cluster: linkding-postgres
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s:k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: ANY
-    - toEntities:
-        - kube-apiserver
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
-    - toEntities:
-        - kube-apiserver
-        - host
-      toPorts:
-        - ports:
-            - port: "6443"
-              protocol: TCP
+            - {port: "80", protocol: TCP}
+            - {port: "443", protocol: TCP}

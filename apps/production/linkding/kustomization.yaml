@@ -11,6 +11,10 @@ resources:
   - public-httproute.yaml
   - network-policy.yaml
 
+components:
+  - ../../components/network-policies/baseline
+  - ../../components/network-policies/cnpg
+
 patches:
   - target:
       group: apps
