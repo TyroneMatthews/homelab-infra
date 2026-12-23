@@ -33,3 +33,12 @@ spec:
         - ports:
             - {port: "80", protocol: TCP}
             - {port: "443", protocol: TCP}
+
+    # Authentik sign-in. The gateway checks this against the backend pod.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: authentik
+            app.kubernetes.io/component: server
+      toPorts:
+        - ports:
+            - {port: "9000", protocol: TCP}

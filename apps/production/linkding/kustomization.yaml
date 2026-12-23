@@ -5,6 +5,7 @@ namespace: linkding
 resources: 
   - ../../base/linkding
   - linkding-pgsql-secret.yaml
+  - linkding-oidc-secret.yaml
   - cnpg-cluster.yaml
   - storage.yaml
   - httproute.yaml
@@ -50,3 +51,24 @@ patches:
                       secretKeyRef:
                         name: linkding-postgres-app
                         key: password
+                  # Sign in with Authentik
+                  - name: LD_ENABLE_OIDC
+                    value: "True"
+                  - name: OIDC_OP_AUTHORIZATION_ENDPOINT
+                    value: https://authentik.tmatthews.casa/application/o/authorize/
+                  - name: OIDC_OP_TOKEN_ENDPOINT
+                    value: https://authentik.tmatthews.casa/application/o/token/
+                  - name: OIDC_OP_USER_ENDPOINT
+                    value: https://authentik.tmatthews.casa/application/o/userinfo/
+                  - name: OIDC_OP_JWKS_ENDPOINT
+                    value: https://authentik.tmatthews.casa/application/o/linkding/jwks/
+                  - name: OIDC_RP_CLIENT_ID
+                    valueFrom:
+                      secretKeyRef:
+                        name: linkding-oidc
+                        key: OIDC_RP_CLIENT_ID
+                  - name: OIDC_RP_CLIENT_SECRET
+                    valueFrom:
+                      secretKeyRef:
+                        name: linkding-oidc
+                        key: OIDC_RP_CLIENT_SECRET
