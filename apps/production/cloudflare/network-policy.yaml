@@ -47,28 +47,8 @@ spec:
 
 ---
 # At a Cilium gateway, the sending pod's egress policy is checked against the
-# backend pod and port, not the gateway IP. Each app published through
-# public-gateway therefore needs its backend listed here.
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: allow-public-gateway-backends
-spec:
-  endpointSelector:
-    matchLabels:
-      app: cf-general
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: linkding
-            app: linkding
-      toPorts:
-        - ports:
-            - port: "9090"
-              protocol: TCP
-
----
-# Same as above, for the tunnel that serves Vaultwarden
+# backend pod and port, not the gateway IP. Each app a tunnel serves through
+# public-gateway therefore needs its backend listed.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
