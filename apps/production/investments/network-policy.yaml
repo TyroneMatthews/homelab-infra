@@ -8,10 +8,18 @@ spec:
       app.kubernetes.io/name: investments-app
 
   ingress:
-    # Cilium Gateway API traffic
+    # Only through Authentik, so sign-in can't be skipped
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: authentik
+            app.kubernetes.io/component: server
+      toPorts:
+        - ports:
+            - {port: "8000", protocol: TCP}
+
+    # Node traffic
     - fromEntities:
         - host
-        - ingress
       toPorts:
         - ports:
             - {port: "8000", protocol: TCP}

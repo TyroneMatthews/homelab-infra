@@ -1,0 +1,14 @@
+# Lets these namespaces' routes send traffic to the Authentik server
+apiVersion: gateway.networking.k8s.io/v1
+kind: ReferenceGrant
+metadata:
+  name: authentik-proxy-routes
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: investments
+  to:
+    - group: ""
+      kind: Service
+      name: authentik-server

@@ -10,6 +10,7 @@ resources:
   - barman-object-storage.yaml
   - cluster-cnpg.yaml
   - httpRoute.yaml
+  - referencegrant.yaml
   - network-policy.yaml
 
 components:

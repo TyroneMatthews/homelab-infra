@@ -1,4 +1,5 @@
-# Internal gateway only: the app has no login yet, so no Traefik / Cloudflare route (no route-ingress/).
+# Internal gateway only. The app has no login of its own, so requests go to
+# Authentik, which forwards them to the app after sign-in.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -15,5 +16,6 @@ spec:
     - matches:
         - path: { type: PathPrefix, value: / }
       backendRefs:
-        - name: investments-app
+        - name: authentik-server
+          namespace: authentik
           port: 80
