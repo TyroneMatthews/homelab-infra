@@ -16,9 +16,10 @@ spec:
         - ports:
             - {port: "8080", protocol: TCP}
 
-    # Node traffic
+    # Cilium Gateway API traffic
     - fromEntities:
         - host
+        - ingress
       toPorts:
         - ports:
             - {port: "8080", protocol: TCP}

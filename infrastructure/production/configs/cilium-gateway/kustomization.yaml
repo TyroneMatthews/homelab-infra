@@ -3,3 +3,4 @@ kind: Kustomization
 
 resources:
   - ip-pool.yaml
+  - admin-port-policy.yaml
