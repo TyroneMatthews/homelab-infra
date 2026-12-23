@@ -44,6 +44,8 @@ spec:
     env:
       ROCKET_PORT: "8080"
     signupsAllowed: false
+    # Real client IP for internet users; the gateway doesn't set X-Real-IP
+    ipHeader: "CF-Connecting-IP"
     websocket:
       enabled: true
     webVaultEnabled: true

@@ -12,10 +12,7 @@ resources:
   - cnpg-restore.yaml
   - vaultwarden-helmrepository.yaml
   - vaultwarden-helmrelease.yaml
-  - httproute.yaml
   - gateway-routes.yaml
-  - vaultwarden-admin-home-only.yaml
-  # - https-redirect.yaml
   - backup-schedule.yaml
   - network-policy.yaml
 
