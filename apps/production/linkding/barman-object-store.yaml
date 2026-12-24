@@ -1,0 +1,25 @@
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: linkding-b2
+  namespace: linkding
+spec:
+  configuration:
+    destinationPath: s3://tmatt-backups/linkding/
+    endpointURL: https://s3.us-east-005.backblazeb2.com
+
+    s3Credentials:
+      accessKeyId:
+        name: linkding-b2-creds
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: linkding-b2-creds
+        key: ACCESS_SECRET_KEY
+
+    wal:
+      compression: gzip
+
+    data:
+      compression: gzip
+
+  retentionPolicy: 30d
