@@ -9,6 +9,7 @@ resources:
   - backblaze-creds.yaml
   - barman-object-store.yaml
   - postgres-cluster.yaml
+  - backup-schedule.yaml
   - httproute.yaml
   - referencegrant.yaml
   - public-httproute.yaml
