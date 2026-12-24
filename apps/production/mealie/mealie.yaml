@@ -1,0 +1,110 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: mealie
+  name: mealie
+  namespace: mealie
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # the data volume attaches to one node at a time
+  selector:
+    matchLabels:
+      app: mealie
+  template:
+    metadata:
+      labels:
+        app: mealie
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        # The image's user. Started as this user, its script skips the root-only setup.
+        runAsUser: 911
+        runAsGroup: 911
+        fsGroup: 911
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - image: ghcr.io/mealie-recipes/mealie:v3.33.0
+        name: mealie
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        ports:
+          - containerPort: 9000
+        env:
+          - name: BASE_URL
+            value: https://mealie.tmatthews.casa
+          - name: ALLOW_SIGNUP
+            value: "false"
+
+          # Database
+          - name: DB_ENGINE
+            value: postgres
+          - name: POSTGRES_SERVER
+            value: mealie-db-rw
+          - name: POSTGRES_PORT
+            value: "5432"
+          - name: POSTGRES_DB
+            value: mealie
+          - name: POSTGRES_USER
+            valueFrom:
+              secretKeyRef:
+                name: mealie-db-app
+                key: username
+          - name: POSTGRES_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: mealie-db-app
+                key: password
+
+          # Sign in with Authentik
+          - name: OIDC_AUTH_ENABLED
+            value: "true"
+          - name: OIDC_PROVIDER_NAME
+            value: Authentik
+          - name: OIDC_CONFIGURATION_URL
+            value: https://authentik.tmatthews.casa/application/o/mealie/.well-known/openid-configuration
+          - name: OIDC_USER_GROUP
+            value: mealie-users
+          - name: OIDC_ADMIN_GROUP
+            value: mealie-admins
+          - name: OIDC_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: mealie-oidc
+                key: OIDC_CLIENT_ID
+          - name: OIDC_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: mealie-oidc
+                key: OIDC_CLIENT_SECRET
+        startupProbe:
+          httpGet: { path: /api/app/about, port: 9000 }
+          periodSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          httpGet: { path: /api/app/about, port: 9000 }
+          periodSeconds: 10
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+          limits:
+            cpu: "1000m"
+            memory: "1Gi"
+        volumeMounts:
+          - mountPath: /app/data
+            name: mealie-volume
+          - mountPath: /tmp
+            name: tmp
+      volumes:
+        - name: mealie-volume
+          persistentVolumeClaim:
+            claimName: mealie-pv-claim
+        - name: tmp
+          emptyDir: {}

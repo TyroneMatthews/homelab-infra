@@ -1,0 +1,23 @@
+# Home network only. Publish later, after sign-in is set up and tested.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: mealie-app
+  namespace: mealie
+spec:
+  parentRefs:
+    - name: internal-gateway
+      namespace: gateway-system
+      sectionName: https
+
+  hostnames:
+    - mealie.tmatthews.casa
+
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: mealie-service
+          port: 9000

@@ -1,0 +1,44 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mealie
+spec:
+  endpointSelector:
+    matchLabels:
+      app: mealie
+
+  ingress:
+    # Cilium Gateway API traffic
+    - fromEntities:
+        - host
+        - ingress
+      toPorts:
+        - ports:
+            - {port: "9000", protocol: TCP}
+
+  egress:
+    # Database
+    - toEndpoints:
+        - matchExpressions:
+            - key: cnpg.io/cluster
+              operator: Exists
+      toPorts:
+        - ports:
+            - {port: "5432", protocol: TCP}
+
+    # Authentik sign-in. The gateway checks this against the backend pod.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: authentik
+            app.kubernetes.io/component: server
+      toPorts:
+        - ports:
+            - {port: "9000", protocol: TCP}
+
+    # Recipe imports
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - {port: "80", protocol: TCP}
+            - {port: "443", protocol: TCP}

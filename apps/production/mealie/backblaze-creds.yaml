@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: mealie-b2-creds
+    namespace: mealie
+type: Opaque
+stringData:
+    ACCESS_KEY_ID: ENC[AES256_GCM,data:90dYeiur0dubK4TnnWuka0tMxhLN7GbQyQ==,iv:WzNcBWun5aygKikpt7kRq+Im5CbxTV6kXgkPt8SI0CU=,tag:uOCNH2/vAa7T/6gieoAU5w==,type:str]
+    ACCESS_SECRET_KEY: ENC[AES256_GCM,data:Sk4o4Gn4trXzy0OoyEnLcDeGa/Rlejuu2O3tryIA2w==,iv:TVwJbniLcyZd4GTTre02Tb3LXgSMspZcE6cGyFNTeR8=,tag:63XrTKHHit9Tsk5nG9GLMw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBWSEkzbG5oUC8yb2thT3Jm
+            aVRKRnlsYmRQVlo3NDg2Y1JhUjZOVkpjQTJVCkk4Ym9UOGkzeDNaREVPN0trSkUv
+            YmRYVFlQZW1MUDlHeG0xRkhnV3E1S0UKLS0tIG9rNnJWN3pjakZWcXpzWDJiVFJQ
+            emRiV2U3QWxKY1FWWVM0M1dpWkFPaWsKvvy7+Sm/UcGlJQ60CtYqmX1hk4RWpset
+            r/S5kPlLDQg04PIN2L94GuHA4A+fzCU8p8nv9OdR2lRR9D+kZ6uwwA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1c00k2slacvsm6ntjdl0fp7u6qr882zr257yxqeqt9adqqqmuef9qnnx6zz
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-24T04:34:22Z"
+    mac: ENC[AES256_GCM,data:fA8hkAfKN27/Rty9QDR9oqFSdaa0EqzkCNgNAJqd2tAl7rFll7TtG56ROPmiND+jj8FS9cj8nm5nmFUgcYGifkWheuMcN6ch3lTLyJyA8TRJFhwSVtPQIjNESrgmaPyDshF4fu8brDjvrXRct6PoLopgbJIvp9gJG9pjjYZZ2dc=,iv:44J1Im/ONcTpj+EHOKRvxX4ue5pLkmbukoKpNUhLt0A=,tag:QH9If6fU1DqvWp5Ah37rAQ==,type:str]
+    version: 3.13.2
