@@ -6,6 +6,7 @@ resources:
   - ../../configs/base/traefik
   - ../../configs/base/cilium-gateway
   - ./cilium-gateway
+  - ./longhorn
   - ./traefik
 
 patches:

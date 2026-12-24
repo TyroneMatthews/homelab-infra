@@ -1,0 +1,14 @@
+# Backs up volumes labelled for the "nas-backup" group. Database volumes are
+# left out because CloudNativePG already backs them up.
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: nas-backup
+  namespace: longhorn-system
+spec:
+  task: backup
+  cron: "30 20 * * 1,3,5" # UTC, after the database backups
+  groups:
+    - nas-backup
+  retain: 12 # about four weeks
+  concurrency: 1

@@ -1,6 +1,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
+  labels:
+    # Back this volume up to the NAS (see the nas-backup recurring job)
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/nas-backup: enabled
   name: mealie-pv-claim
   namespace: mealie
 spec:

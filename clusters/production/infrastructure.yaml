@@ -69,6 +69,10 @@ spec:
   timeout: 5m
   path: ./infrastructure/production/configs
   prune: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
   sourceRef:
     kind: GitRepository
     name: flux-system

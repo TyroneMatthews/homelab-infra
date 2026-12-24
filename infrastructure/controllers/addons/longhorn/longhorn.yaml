@@ -44,6 +44,12 @@ spec:
     preUpgradeChecker:
       jobEnabled: false
 
+    # Volume backups go to the UGREEN NAS over SMB. It only offers NFSv3, and
+    # Longhorn needs NFSv4.
+    defaultBackupStore:
+      backupTarget: cifs://192.168.75.250/longhorn-backups
+      backupTargetCredentialSecret: nas-cifs-creds
+
     defaultSettings:
       defaultDataPath: /var/mnt/longhorn
       defaultReplicaCount: 3
