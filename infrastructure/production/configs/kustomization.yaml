@@ -48,6 +48,7 @@ patches:
                     - monitoring
                     - longhorn-system
                     - vaultwarden
+                    - mealie
 
       # Admin pages. gateway-admin-port-home-only limits port 8443 to the home network.
       - op: add
