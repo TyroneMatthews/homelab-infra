@@ -7,12 +7,12 @@ resources:
   - mealie-oidc-secret.yaml
   - backblaze-creds.yaml
   - barman-object-store.yaml
-  - mealie-cnpg.yaml
+  - postgres-cluster.yaml
   - backup-schedule.yaml
-  - mealie-pv-claim.yaml
-  - mealie.yaml
-  - mealie-svc.yaml
-  - mealie-ingress.yaml
+  - storage.yaml
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
   - public-httproute.yaml
   - network-policy.yaml
 

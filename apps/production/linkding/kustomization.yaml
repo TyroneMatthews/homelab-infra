@@ -6,7 +6,10 @@ resources:
   - ../../base/linkding
   - linkding-pgsql-secret.yaml
   - linkding-oidc-secret.yaml
-  - cnpg-cluster.yaml
+  - backblaze-creds.yaml
+  - barman-object-store.yaml
+  - postgres-cluster.yaml
+  - backup-schedule.yaml
   - storage.yaml
   - httproute.yaml
   - public-httproute.yaml
