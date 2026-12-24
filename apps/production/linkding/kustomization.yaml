@@ -8,7 +8,7 @@ resources:
   - linkding-oidc-secret.yaml
   - backblaze-creds.yaml
   - barman-object-store.yaml
-  - cnpg-cluster.yaml
+  - postgres-cluster.yaml
   - backup-schedule.yaml
   - storage.yaml
   - httproute.yaml

@@ -7,9 +7,9 @@ resources:
   - secret-key.yaml
   - authentik-db-secrets.yaml
   - backblaze-creds.yaml
-  - barman-object-storage.yaml
-  - cluster-cnpg.yaml
-  - httpRoute.yaml
+  - barman-object-store.yaml
+  - postgres-cluster.yaml
+  - httproute.yaml
   - referencegrant.yaml
   - public-httproute.yaml
   - network-policy.yaml

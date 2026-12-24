@@ -9,10 +9,10 @@ resources:
   - vaultwarden-db-url.yaml
   - vw-secret.yaml
   - barman-object-store.yaml
-  - cnpg-restore.yaml
-  - vaultwarden-helmrepository.yaml
-  - vaultwarden-helmrelease.yaml
-  - gateway-routes.yaml
+  - postgres-cluster.yaml
+  - helmrepo.yaml
+  - helmrelease.yaml
+  - httproute.yaml
   - backup-schedule.yaml
   - network-policy.yaml
 
