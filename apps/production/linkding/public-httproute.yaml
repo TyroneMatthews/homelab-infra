@@ -1,0 +1,58 @@
+# Internet, through the Cloudflare tunnel. Internal DNS keeps using the
+# internal gateway, hence the external-dns annotation.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: linkding-public
+  namespace: linkding
+  annotations:
+    external-dns.alpha.kubernetes.io/controller: none
+spec:
+  parentRefs:
+    - name: public-gateway
+      namespace: gateway-system
+      sectionName: https
+
+  hostnames:
+    - linkding.tmatthews.casa
+
+  rules:
+    # No Django admin from the internet
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/admin"
+        - path:
+            type: RegularExpression
+            value: "/{2,}admin(/.*)?"
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            # Don't add "scheme": Cilium then ignores the redirect on HTTPS
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /
+            statusCode: 302
+
+    # No password sign-in from the internet, only Authentik
+    - matches:
+        - path:
+            type: RegularExpression
+            value: "/+login/*"
+          method: POST
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            # Don't add "scheme": Cilium then ignores the redirect on HTTPS
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /
+            statusCode: 302
+
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: linkding-service
+          port: 80

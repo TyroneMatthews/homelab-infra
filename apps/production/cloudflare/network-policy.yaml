@@ -66,3 +66,36 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+
+---
+# Apps the cf-general tunnel serves through public-gateway
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-public-gateway-backends
+spec:
+  endpointSelector:
+    matchLabels:
+      app: cf-general
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: authentik
+            app.kubernetes.io/component: server
+      toPorts:
+        - ports:
+            - {port: "9000", protocol: TCP}
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: linkding
+            app: linkding
+      toPorts:
+        - ports:
+            - {port: "9090", protocol: TCP}
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: mealie
+            app: mealie
+      toPorts:
+        - ports:
+            - {port: "9000", protocol: TCP}

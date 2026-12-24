@@ -9,6 +9,7 @@ resources:
   - cnpg-cluster.yaml
   - storage.yaml
   - httproute.yaml
+  - public-httproute.yaml
   - network-policy.yaml
 
 components:
