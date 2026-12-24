@@ -110,4 +110,6 @@ patches:
                   values:
                     - cloudflared
                     - linkding
+                    - authentik
+                    - mealie
                     - vaultwarden

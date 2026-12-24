@@ -13,6 +13,7 @@ resources:
   - mealie.yaml
   - mealie-svc.yaml
   - mealie-ingress.yaml
+  - public-httproute.yaml
   - network-policy.yaml
 
 components:
