@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: nas-cifs-creds
+    namespace: longhorn-system
+type: Opaque
+stringData:
+    CIFS_USERNAME: ENC[AES256_GCM,data:XnDI7x2k0yi4XOLg,iv:YphgeqDHXYCI8Sa5rgIFkcN/+6t8Iqc6W5xH23ebqmU=,tag:+DUkQICNdDWlrgZ7I2FRdA==,type:str]
+    CIFS_PASSWORD: ENC[AES256_GCM,data:/RE2olCaaMJKq6NP9B3pdA==,iv:lrOE8GBj2n3q4Xq3qRDn3BOAMFoGsza8tKfjc1C/u6k=,tag:PUtGPeyYuNYzn+aMYfs/Kg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB0SVFoN2hSb00wNWQrRkw5
+            NEt1N0p0SjAwWTY1S2lOcitJM0I3UTNRN1ZrCitHMGswQ0RMYjZwL2VVWlpIUGUy
+            R2p1NUtLc3hPSnBuTm5pdHNxU0NqWDQKLS0tIFFzVHN2UFYveU01a05xUWJIQjFt
+            MllVRWNUUGpNaEpTOHY2QnI4Y1VhRFEKNte6NvIKn+VB2tDA5srYBpVU/b5DU7On
+            42O0TxipKmzsgz6s3OAzTJ8hFOjrgSIK2Cqu3RydKNZxPUqiVCFGqA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1c00k2slacvsm6ntjdl0fp7u6qr882zr257yxqeqt9adqqqmuef9qnnx6zz
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-24T14:47:06Z"
+    mac: ENC[AES256_GCM,data:6OLYrQNUobV6LNmQYjNECSsGNkJWr56zgHegg9HXlUoPj5dPdtYD+P17du9ExElYXbKN1HT1V03tPNcTnlJwCgLQu3RIivIbc2jySpPQILh5hetjyit6DaQLNf3odXwPUN6XguE0knhgC34veMSJhCdAgygIKGJ5iJ+8QLa0fG0=,iv:nSEvGHJmFMVFyLb8lbYaX2sK8gJo2JNjBsZC0Wrk3Rs=,tag:ED4TOdudP0fRCVH849UnEQ==,type:str]
+    version: 3.13.2
