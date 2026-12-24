@@ -19,11 +19,21 @@ spec:
     spec:
       automountServiceAccountToken: false
       securityContext:
+        runAsNonRoot: true
+        # The image's user. Started as this user, its script skips the root-only setup.
+        runAsUser: 911
+        runAsGroup: 911
+        fsGroup: 911
         seccompProfile:
           type: RuntimeDefault
       containers:
       - image: ghcr.io/mealie-recipes/mealie:v3.33.0
         name: mealie
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
         ports:
           - containerPort: 9000
         env:
@@ -90,7 +100,11 @@ spec:
         volumeMounts:
           - mountPath: /app/data
             name: mealie-volume
+          - mountPath: /tmp
+            name: tmp
       volumes:
         - name: mealie-volume
           persistentVolumeClaim:
             claimName: mealie-pv-claim
+        - name: tmp
+          emptyDir: {}
