@@ -108,7 +108,7 @@ logs, documentation, or command output.
 
 The Vaultwarden Service and IngressRoute were healthy, and both
 `cloudflared` replicas connected to Cloudflare. The Tunnel's remote
-configuration routed `vaultwarden.tmatthews.casa` to
+configuration routed `vaultwarden.example.com` to
 `https://traefik.traefik.svc.cluster.local:443`, with origin certificate
 verification enabled.
 
@@ -118,10 +118,10 @@ manifests: `infrastructure/production/configs/kustomization.yaml` included the
 Traefik and Cilium base configurations, but omitted
 `infrastructure/configs/base/cert-manager`. As a result:
 
-- Traefik reported the route's `vaultwarden/wildcard-tmatthews-casa-tls`
+- Traefik reported the route's `vaultwarden` wildcard TLS secret
   Secret was missing.
 - Traefik served its generated default certificate, whose name did not match
-  `vaultwarden.tmatthews.casa`.
+  `vaultwarden.example.com`.
 - `cloudflared` rejected that certificate with an `x509` hostname mismatch.
 - Local HTTPS verification failed too; using `curl -k` hid the certificate
   failure and made the route appear healthy.
@@ -134,8 +134,8 @@ SOPS-managed Cloudflare DNS API token for DNS-01 issuance. TLS verification
 remains enabled; it is not bypassed.
 
 After applying the issuer and Certificates, cert-manager issued a Let's
-Encrypt certificate whose SANs include `*.tmatthews.casa` and
-`tmatthews.casa`. Normal certificate-verified HTTPS to the internal Traefik
+Encrypt certificate whose SANs include `*.example.com` and
+`example.com`. Normal certificate-verified HTTPS to the internal Traefik
 origin returned HTTP 200, and a request forced through Cloudflare's public
 edge also returned HTTP 200 from Vaultwarden.
 
