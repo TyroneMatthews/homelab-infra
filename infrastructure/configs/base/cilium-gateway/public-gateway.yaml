@@ -16,7 +16,6 @@ spec:
         certificateRefs:
           - name: wildcard-tls
             kind: Secret
-            namespace: traefik
       allowedRoutes:
         namespaces:
           from: Same

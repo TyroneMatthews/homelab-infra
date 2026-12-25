@@ -3,4 +3,3 @@ kind: Kustomization
 
 resources:
   - gatewayclass.yaml
-  - referencegrant-cilium-gateway.yaml
