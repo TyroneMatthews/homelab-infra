@@ -5,3 +5,5 @@ resources:
   - clusterissuer-production.yaml
   - traefik-wildcard.yaml
   - vaultwarden-wildcard.yaml
+  - wildcard-traefik.yaml
+  - wildcard-vaultwarden.yaml

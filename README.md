@@ -37,10 +37,10 @@ Infra, apps, and config all live in Git so changes can be reviewed, reproduced, 
 ```text
 ┌─────────────────────────────────────┐
 │            Applications             │
-│  Vaultwarden · Firefly III · etc.   │
+│  Vaultwarden · Authentik · etc.     │
 ├─────────────────────────────────────┤
 │          Traffic & Access           │
-│  Gateway API · Traefik · Cilium     │
+│  Cilium Gateway API · Cloudflare    │
 ├─────────────────────────────────────┤
 │          Infrastructure             │
 │  Flux · cert-manager · CNPG · DNS   │
@@ -52,7 +52,7 @@ Infra, apps, and config all live in Git so changes can be reviewed, reproduced, 
 
 Flux watches this repo (Git is the source of truth) and reconciles it against the cluster, applying infrastructure first, then apps.
 
-Internal traffic goes through the Cilium Gateway. External traffic comes in over Cloudflare Tunnel and hits Traefik before reaching any Kubernetes services. Service IPs are advertised internally over BGP.
+Internal traffic goes through the internal Cilium Gateway. External traffic comes in over Cloudflare Tunnel to a separate public Cilium Gateway, and only the apps with a public route are reachable that way. Admin pages that sit on port 8443 are limited to the home network. Traefik is also deployed, with its dashboard restricted to the home network. Service IPs are advertised internally over BGP.
 
 Secrets are encrypted using SOPS and age prior to commit, with Flux decrypting them at reconcile time. No plaintext secrets ever hit the repository. Gitleaks validates that no unencrypted secrets enter the repo before anything is committed.
 
@@ -71,52 +71,74 @@ Secrets are encrypted using SOPS and age prior to commit, with Flux decrypting t
 
 ### Networking & Ingress
 
-| Technology           | Role                                                      |
-| :-------------------- | :--------------------------------------------------------- |
-| Cilium                | CNI, eBPF networking, network policy, and BGP              |
-| Cilium Gateway API    | Internal application gateway                               |
-| Traefik               | External application gateway / ingress                     |
-| Gateway API           | Kubernetes-native HTTP routing                              |
-| Cloudflare Tunnel     | Secure external access without direct inbound exposure     |
+| Technology         | Role                                                   |
+| :----------------- | :----------------------------------------------------- |
+| Cilium             | CNI, eBPF networking, network policy, LB IPAM, and BGP |
+| Cilium Gateway API | Internal and public application gateways               |
+| Traefik            | Secondary gateway / ingress controller                 |
+| Gateway API        | Kubernetes-native HTTP routing                         |
+| Cloudflare Tunnel  | Secure external access without direct inbound exposure |
 
 ### TLS & DNS
 
-| Technology        | Role                                        |
-| :----------------- | :------------------------------------------- |
-| cert-manager       | Automated certificate issuance and renewal   |
-| Let's Encrypt      | Public certificate authority                 |
-| Cloudflare DNS     | DNS-01 challenge provider                    |
-| ExternalDNS        | Automated DNS record management              |
-| Technitium DNS     | Internal / split-horizon DNS                 |
+| Technology     | Role                                       |
+| :------------- | :----------------------------------------- |
+| cert-manager   | Automated certificate issuance and renewal |
+| Let's Encrypt  | Public certificate authority               |
+| Cloudflare DNS | DNS-01 challenge provider                  |
+| ExternalDNS    | Automated DNS record management            |
+| Technitium DNS | Internal / split-horizon DNS               |
+
+### Identity & Security
+
+| Technology           | Role                                                |
+| :------------------- | :-------------------------------------------------- |
+| Authentik            | Single sign-on (OIDC)                               |
+| SOPS + age           | Secret encryption                                   |
+| Network policies     | Per-app traffic restrictions, shared as components  |
+| Gitleaks             | Secret scanning, pre-commit and in CI               |
+| Trivy                | Configuration scanning in CI                        |
+| Kustomize + kubeconform | Manifest build and schema validation in CI       |
+| Renovate             | Dependency update pull requests                     |
+
+### Observability
+
+| Technology            | Role                             |
+| :-------------------- | :------------------------------- |
+| kube-prometheus-stack | Metrics, alerting, and Grafana   |
+| Hubble UI             | Network flow visibility          |
+| metrics-server        | Resource usage metrics           |
 
 ### Storage
 
-| Technology               | Role                                |
-| :------------------------ | :------------------------------------ |
-| NAS (NFS)                 | Primary network storage             |
-| NFS Client Provisioner    | Dynamic Kubernetes PV provisioning  |
-| Local Path Provisioner    | Node-local persistent storage       |
-| Backblaze B2              | Off-site object storage for backups |
-| Longhorn                  | Dynamic Kubernetes PV provisioning P2 Cluster |
+| Technology             | Role                                                    |
+| :--------------------- | :------------------------------------------------------ |
+| Longhorn               | Replicated block storage for app and database volumes   |
+| NFS Client Provisioner | Dynamic PV provisioning on the NAS                      |
+| NAS                    | NFS storage and Longhorn volume backup target           |
+| Backblaze B2           | Off-site object storage for database backups            |
 
 ### Databases & Disaster Recovery
 
-| Technology            | Role                                |
-| :--------------------- | :------------------------------------ |
-| PostgreSQL             | Application database                |
-| CloudNativePG          | Kubernetes PostgreSQL operator      |
-| Barman Cloud Plugin    | PostgreSQL backup to object storage |
-| Backblaze B2           | Off-site PostgreSQL backup storage  |
+| Technology          | Role                                |
+| :------------------ | :---------------------------------- |
+| PostgreSQL          | Application database                |
+| CloudNativePG       | Kubernetes PostgreSQL operator      |
+| Barman Cloud Plugin | PostgreSQL backup to object storage |
+| Longhorn backups    | App volume backups to the NAS       |
 
-Postgres workloads get backed up to Backblaze B2, and I test restores using the manifests.
+The Authentik, Investments, Linkding, Mealie, and Vaultwarden databases have scheduled backups to Backblaze B2 (Monday, Wednesday, and Friday), and I test restores using the manifests. App volumes in the `nas-backup` group are backed up to the NAS afterwards.
 
 ### Applications
 
-| Application       | Purpose                       |
-| :----------------- | :------------------------------ |
-| Vaultwarden        | Self-hosted password manager  |
-| Firefly III        | Personal finance management   |
-| Linkding           | Self-hosted bookmark manager  |
+| Application | Purpose                        | Public access |
+| :---------- | :----------------------------- | :-----------: |
+| Authentik   | Identity provider / SSO        |      Yes      |
+| Vaultwarden | Self-hosted password manager   |      Yes      |
+| Linkding    | Self-hosted bookmark manager   |      Yes      |
+| Mealie      | Recipe manager and meal planner |     Yes      |
+| Investments | My own investment tracking app |      No       |
+| Firefly III | Personal finance management    |      No       |
 
 ---
 
@@ -124,30 +146,36 @@ Postgres workloads get backed up to Backblaze B2, and I test restores using the 
 
 ```text
 .
-├── README.md
 ├── apps
-│   ├── base            # cloudflare-tunnel, firefly, linkding, vaultwarden manifests
-│   ├── migration
-│   └── production      # cloudflare-tunnel, firefly, vaultwarden overlays
+│   ├── base              # shared manifests: authentik, cloudflare-tunnel, linkding
+│   ├── components        # reusable network policies (baseline, cnpg)
+│   ├── production        # one folder per app, plus monitoring routes
+│   └── stage             # empty, kept for a future staging cluster
 ├── clusters
-│   ├── migration        # Flux entrypoints: apps.yaml, infrastructure.yaml, flux-system
-│   └── production       # Flux entrypoints: apps.yaml, infrastructure.yaml, flux-system
+│   ├── production        # Flux entrypoints: apps.yaml, infrastructure.yaml, flux-system
+│   └── stage
 ├── infrastructure
-│   ├── configs/base      # cert-manager, cilium-gateway, traefik
-│   ├── controllers
-│   │   ├── addons        # local-path-provisioner, longhorn
-│   │   └── base           # cert-manager, cnpg, external-dns, nfs-client, traefik
 │   ├── crds/gateway-api
-│   ├── migration          # config/controller overlays for the migration cluster
-│   ├── production          # config/controller overlays for the production cluster
-│   └── secrets
-│       ├── migration
-│       └── production
-├── docs                    # architecture design
+│   ├── controllers
+│   │   ├── base          # cert-manager, cnpg, external-dns, metrics-server, nfs-client, traefik
+│   │   └── addons        # longhorn, monitoring, local-path-provisioner
+│   ├── configs/base      # cert-manager, cilium-gateway, traefik
+│   ├── production        # controller and config overlays
+│   ├── stage
+│   └── secrets           # SOPS-encrypted, per environment
+├── docs                  # architecture diagrams and runbooks
+├── scripts               # manifest validation used by CI
+└── Templates             # HTTPRoute and IngressRoute starting points
 ```
+
+Flux applies these in order: CRDs and secrets, then controllers, then configs, then apps.
 
 ---
 
 ## 📚 Documentation
 
 Architecture diagrams are in [`docs/architecture/`](docs/architecture/).
+
+* [Restore the Linkding database](docs/restore-linkding-database.md)
+* [Troubleshooting commands](docs/troubleshooting.md)
+* [Vaultwarden database recovery](apps/production/vaultwarden/README.md)
