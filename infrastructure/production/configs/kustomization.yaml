@@ -64,7 +64,6 @@ patches:
             certificateRefs:
               - name: wildcard-tls
                 kind: Secret
-                namespace: traefik
           allowedRoutes:
             namespaces:
               from: Selector
