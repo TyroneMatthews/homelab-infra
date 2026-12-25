@@ -1,0 +1,15 @@
+# Replaces the certificate that has the domain in its name. Both exist until
+# the gateways and routes have switched to wildcard-tls.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard
+  namespace: traefik
+spec:
+  secretName: wildcard-tls
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+  dnsNames:
+    - "*.tmatthews.casa"
+    - "tmatthews.casa"
