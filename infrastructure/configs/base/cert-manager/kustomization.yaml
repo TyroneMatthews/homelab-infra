@@ -3,5 +3,6 @@ kind: Kustomization
 
 resources:
   - clusterissuer-production.yaml
+  - wildcard-gateway.yaml
   - wildcard-traefik.yaml
   - wildcard-vaultwarden.yaml
