@@ -38,7 +38,7 @@ spec:
           - containerPort: 9000
         env:
           - name: BASE_URL
-            value: https://mealie.tmatthews.casa
+            value: https://mealie.${DOMAIN}
           - name: ALLOW_SIGNUP
             value: "false"
 
@@ -68,7 +68,7 @@ spec:
           - name: OIDC_PROVIDER_NAME
             value: Authentik
           - name: OIDC_CONFIGURATION_URL
-            value: https://authentik.tmatthews.casa/application/o/mealie/.well-known/openid-configuration
+            value: https://authentik.${DOMAIN}/application/o/mealie/.well-known/openid-configuration
           - name: OIDC_USER_GROUP
             value: mealie-users
           - name: OIDC_ADMIN_GROUP

@@ -9,7 +9,7 @@ spec:
       namespace: gateway-system
   
   hostnames:
-    - longhorn.tmatthews.casa
+    - longhorn.${DOMAIN}
   
   rules:
     - matches:

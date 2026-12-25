@@ -14,7 +14,7 @@ spec:
       sectionName: https
 
   hostnames:
-    - linkding.tmatthews.casa
+    - linkding.${DOMAIN}
 
   rules:
     # No Django admin from the internet

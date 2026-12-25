@@ -58,13 +58,13 @@ patches:
                   - name: LD_ENABLE_OIDC
                     value: "True"
                   - name: OIDC_OP_AUTHORIZATION_ENDPOINT
-                    value: https://authentik.tmatthews.casa/application/o/authorize/
+                    value: https://authentik.${DOMAIN}/application/o/authorize/
                   - name: OIDC_OP_TOKEN_ENDPOINT
-                    value: https://authentik.tmatthews.casa/application/o/token/
+                    value: https://authentik.${DOMAIN}/application/o/token/
                   - name: OIDC_OP_USER_ENDPOINT
-                    value: https://authentik.tmatthews.casa/application/o/userinfo/
+                    value: https://authentik.${DOMAIN}/application/o/userinfo/
                   - name: OIDC_OP_JWKS_ENDPOINT
-                    value: https://authentik.tmatthews.casa/application/o/linkding/jwks/
+                    value: https://authentik.${DOMAIN}/application/o/linkding/jwks/
                   - name: OIDC_RP_CLIENT_ID
                     valueFrom:
                       secretKeyRef:

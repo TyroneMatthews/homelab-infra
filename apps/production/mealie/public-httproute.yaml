@@ -14,7 +14,7 @@ spec:
       sectionName: https
 
   hostnames:
-    - mealie.tmatthews.casa
+    - mealie.${DOMAIN}
 
   rules:
     # No password sign-in from the internet, only Authentik

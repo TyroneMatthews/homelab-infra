@@ -10,7 +10,7 @@ spec:
       sectionName: https
   
   hostnames:
-    - hubble-ui.tmatthews.casa
+    - hubble-ui.${DOMAIN}
   
   rules:
     - matches:

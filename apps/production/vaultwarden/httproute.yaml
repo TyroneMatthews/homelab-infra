@@ -14,7 +14,7 @@ spec:
       sectionName: https
 
   hostnames:
-    - vaultwarden.tmatthews.casa
+    - vaultwarden.${DOMAIN}
 
   rules:
     # Send admin requests to the restricted port
@@ -64,7 +64,7 @@ spec:
       sectionName: https
 
   hostnames:
-    - vaultwarden.tmatthews.casa
+    - vaultwarden.${DOMAIN}
 
   rules:
     # No admin access from the internet
@@ -113,7 +113,7 @@ spec:
       sectionName: https-admin
 
   hostnames:
-    - vaultwarden.tmatthews.casa
+    - vaultwarden.${DOMAIN}
 
   rules:
     - matches:

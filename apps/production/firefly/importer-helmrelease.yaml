@@ -31,8 +31,8 @@ spec:
   values:
     trustedProxies: "**"
     fireflyiii:
-      url: https://hl-firefly.tmatthews.casa
-      vanityUrl: https://hl-firefly.tmatthews.casa
+      url: https://hl-firefly.${DOMAIN}
+      vanityUrl: https://hl-firefly.${DOMAIN}
       auth:
         existingSecret: ""
         accessToken: ""
@@ -58,7 +58,7 @@ spec:
     httpRoute:
       enabled: true
       hostnames:
-        - hl-firefly-importer.tmatthews.casa
+        - hl-firefly-importer.${DOMAIN}
       parentRefs:
         - name: internal-gateway
           namespace: gateway-system

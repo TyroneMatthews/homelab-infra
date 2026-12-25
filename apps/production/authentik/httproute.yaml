@@ -10,7 +10,7 @@ spec:
     sectionName: https
 
   hostnames:
-    - authentik.tmatthews.casa
+    - authentik.${DOMAIN}
 
   rules:
     - matches:

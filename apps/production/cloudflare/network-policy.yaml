@@ -37,7 +37,7 @@ spec:
             - port: "7844"
               protocol: TCP
     - toCIDR:
-        - 192.168.40.50/32
+        - ${TRAEFIK_IP}/32
       toPorts:
         - ports:
             - port: "80"

@@ -11,4 +11,4 @@ spec:
   to:
     - group: ""
       kind: Secret
-      name: wildcard-tmatthews-casa-tls
+      name: wildcard-tls

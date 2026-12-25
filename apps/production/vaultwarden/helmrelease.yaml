@@ -38,7 +38,7 @@ spec:
 
   values:
     fullnameOverride: vaultwarden
-    domain: "https://vaultwarden.tmatthews.casa"
+    domain: "https://vaultwarden.${DOMAIN}"
     image:
       tag: "1.37.1"
     env:

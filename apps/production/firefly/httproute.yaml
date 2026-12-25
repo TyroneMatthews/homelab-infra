@@ -10,7 +10,7 @@ spec:
     sectionName: https
 
   hostnames:
-    - hl-firefly.tmatthews.casa
+    - hl-firefly.${DOMAIN}
 
   rules:
     - matches:

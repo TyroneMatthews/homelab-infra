@@ -24,7 +24,7 @@ patches:
           labels:
             bgp-advertise: "production"      # or "production" on the other cluster
           annotations:
-            lbipam.cilium.io/ips: "192.168.40.51"
+            lbipam.cilium.io/ips: "${INTERNAL_GW_IP}"
 
   - target:
       group: gateway.networking.k8s.io
@@ -58,11 +58,11 @@ patches:
           name: https-admin
           protocol: HTTPS
           port: 8443
-          hostname: "*.tmatthews.casa"
+          hostname: "*.${DOMAIN}"
           tls:
             mode: Terminate
             certificateRefs:
-              - name: wildcard-tmatthews-casa-tls
+              - name: wildcard-tls
                 kind: Secret
                 namespace: traefik
           allowedRoutes:
@@ -91,7 +91,7 @@ patches:
           labels:
             bgp-advertise: "production"
           annotations:
-            lbipam.cilium.io/ips: "192.168.40.52"
+            lbipam.cilium.io/ips: "${PUBLIC_GW_IP}"
 
   - target:
       group: gateway.networking.k8s.io

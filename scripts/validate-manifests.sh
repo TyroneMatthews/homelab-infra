@@ -9,6 +9,11 @@ cd "$(dirname "$0")/.."
 CRDS='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 KC=(kubeconform -strict -summary -ignore-missing-schemas -skip Secret
     -schema-location default -schema-location "$CRDS")
+# Stand-ins for the values Flux fills in from the cluster-vars Secret.
+substitute() {
+  sed -e 's/\${DOMAIN}/example.com/g' \
+      -e 's/\${\(TRAEFIK_IP\|INTERNAL_GW_IP\|PUBLIC_GW_IP\|HOME_SUBNET\|LB_POOL_START\|LB_POOL_STOP\)}/192.0.2.1/g'
+}
 rendered_file=$(mktemp)
 build_error=$(mktemp)
 trap 'rm -f "$rendered_file" "$build_error"' EXIT
@@ -23,7 +28,10 @@ for dir in apps/production apps/stage \
     echo "kustomize build FAILED for $dir"
     cat "$build_error"
     fail=1
-  elif ! "${KC[@]}" < "$rendered_file"; then
+  elif ! substitute < "$rendered_file" | "${KC[@]}"; then
+    fail=1
+  elif substitute < "$rendered_file" | grep -nF '${'; then
+    echo "Unknown placeholder in $dir: Flux would replace it with nothing"
     fail=1
   fi
   echo "::endgroup::"
