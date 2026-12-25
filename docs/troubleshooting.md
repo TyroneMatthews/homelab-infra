@@ -332,3 +332,29 @@ Problems found in the homelab, newest first, with the commands that found each c
    Showed `not in main`.
 
 **Fix:** Merged `denardm1` into `main` (PR #187).
+
+## 2026-12-24: manifest validation failed downloading a schema
+
+**Symptom:** The manifest check reported `failed downloading schema` for every `Namespace`, ending in `Valid: 0, Invalid: 0, Errors: 5`.
+
+**Cause:** `kubeconform` couldn't download the schema from GitHub. The manifests were fine.
+
+**Commands that found it:**
+
+1. Check whether the schema URL responds.
+
+   ```sh
+   curl -sS -o /dev/null -w '%{http_code}\n' https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/namespace-v1.json
+   ```
+
+   Showed `200`.
+
+2. Run the check again on the same commit.
+
+   ```sh
+   ./scripts/validate-manifests.sh
+   ```
+
+   Passed with no errors.
+
+**Fix:** Nothing to change. Run the check again.
