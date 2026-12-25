@@ -10,7 +10,7 @@ spec:
       sectionName: https
   
   hostnames:
-    - linkding.tmatthews.casa
+    - linkding.${DOMAIN}
   
   rules:
     - matches:

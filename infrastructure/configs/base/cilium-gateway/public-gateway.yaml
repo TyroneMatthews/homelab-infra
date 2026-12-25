@@ -10,11 +10,11 @@ spec:
     - name: https
       protocol: HTTPS
       port: 443
-      hostname: "*.tmatthews.casa"
+      hostname: "*.${DOMAIN}"
       tls:
         mode: Terminate
         certificateRefs:
-          - name: wildcard-tmatthews-casa-tls
+          - name: wildcard-tls
             kind: Secret
             namespace: traefik
       allowedRoutes:

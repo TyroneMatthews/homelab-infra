@@ -214,7 +214,7 @@ Problems found in the homelab, newest first, with the commands that found each c
 
 ## 2026-12-22: Vaultwarden `/admin` reachable through the Cilium gateways
 
-**Symptom:** `<internal-gateway-ip>:443/admin` served the admin page to a pod outside `192.168.10.0/24`, and `//admin` got past the redirect on the public gateway. The Traefik route was not affected.
+**Symptom:** `<internal-gateway-ip>:443/admin` served the admin page to a pod outside `<home-subnet>`, and `//admin` got past the redirect on the public gateway. The Traefik route was not affected.
 
 **Cause:** Two problems. Cilium only applies a redirect with `scheme: https` to requests that are not already HTTPS. The gateway also doesn't merge double slashes, while Vaultwarden does.
 

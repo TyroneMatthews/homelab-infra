@@ -11,7 +11,7 @@ spec:
       sectionName: https
 
   hostnames:
-    - mealie.tmatthews.casa
+    - mealie.${DOMAIN}
 
   rules:
     - matches:

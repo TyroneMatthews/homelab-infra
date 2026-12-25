@@ -56,6 +56,8 @@ Internal traffic goes through the internal Cilium Gateway. External traffic come
 
 Secrets are encrypted using SOPS and age prior to commit, with Flux decrypting them at reconcile time. No plaintext secrets ever hit the repository. Gitleaks validates that no unencrypted secrets enter the repo before anything is committed.
 
+The domain, gateway addresses, and home subnet are written as placeholders such as `${DOMAIN}`, which Flux fills in from an encrypted `cluster-vars` Secret. A cluster needs that Secret before it can reconcile: `DOMAIN`, `TRAEFIK_IP`, `INTERNAL_GW_IP`, `PUBLIC_GW_IP`, `HOME_SUBNET`, `LB_POOL_START`, and `LB_POOL_STOP`.
+
 ---
 
 ## 🛠️ Technology Stack

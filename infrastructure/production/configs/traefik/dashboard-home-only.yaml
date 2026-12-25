@@ -6,4 +6,4 @@ metadata:
 spec:
   ipAllowList:
     sourceRange:
-      - 192.168.10.0/24
+      - ${HOME_SUBNET}

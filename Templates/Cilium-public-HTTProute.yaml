@@ -1,0 +1,68 @@
+# Internet, through the Cloudflare tunnel and the public Cilium gateway.
+# Use it alongside the internal route (Cilium-HTTProute.yaml), and only once
+# sign-in is set up and tested.
+#
+# Also needed:
+#  - Add the namespace to public-gateway's allowed list in
+#    infrastructure/production/configs/kustomization.yaml
+#  - In apps/production/cloudflare/network-policy.yaml, add the app's pods and
+#    port to allow-public-gateway-backends
+#  - In the app's network policy, allow ingress on the pod's port from the
+#    "host" and "ingress" entities
+#  - Add the public hostname to the tunnel in the Cloudflare dashboard
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: myapp-public
+  namespace: myapp
+  annotations:
+    # Internal DNS keeps pointing at the internal gateway
+    external-dns.alpha.kubernetes.io/controller: none
+spec:
+  parentRefs:
+    - name: public-gateway
+      namespace: gateway-system
+      sectionName: https
+
+  hostnames:
+    - myapp.${DOMAIN}
+
+  rules:
+    # Block admin pages and password sign-in from the internet. Change the paths
+    # to the app's own, or remove these two rules if it has neither.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /admin
+        - path:
+            type: RegularExpression
+            value: "/{2,}admin(/.*)?"
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            # Don't add "scheme": Cilium then ignores the redirect on HTTPS
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /
+            statusCode: 302
+
+    - matches:
+        - path:
+            type: RegularExpression
+            value: "/+login/*"
+          method: POST
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /
+            statusCode: 302
+
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: myapp-service
+          port: 80 # the Service's port

@@ -8,6 +8,6 @@ spec:
   values:
     service:
       annotations:
-        lbipam.cilium.io/ips: "192.168.40.15"
+        lbipam.cilium.io/ips: "${TRAEFIK_IP}"
       labels:
         bgp-advertise: "true"

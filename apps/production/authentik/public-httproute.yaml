@@ -14,7 +14,7 @@ spec:
       sectionName: https
 
   hostnames:
-    - authentik.tmatthews.casa
+    - authentik.${DOMAIN}
 
   rules:
     # Hides the admin page. Its API stays reachable, so MFA is the real protection.

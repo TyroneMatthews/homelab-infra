@@ -11,7 +11,7 @@ spec:
       namespace: gateway-system
       sectionName: https
   hostnames:
-    - investments.tmatthews.casa  # ExternalDNS publishes this to Technitium
+    - investments.${DOMAIN}  # ExternalDNS publishes this to Technitium
   rules:
     - matches:
         - path: { type: PathPrefix, value: / }

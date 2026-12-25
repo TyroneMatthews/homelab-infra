@@ -47,7 +47,7 @@ spec:
     policy: upsert-only
 
     domainFilters:
-      - tmatthews.casa
+      - ${DOMAIN}
 
     # txtOwnerId: []
 
@@ -56,9 +56,9 @@ spec:
       name: rfc2136
 
     extraArgs:
-      - --rfc2136-host=technitium.tmatthews.casa
+      - --rfc2136-host=technitium.${DOMAIN}
       - --rfc2136-port=53
-      - --rfc2136-zone=tmatthews.casa
+      - --rfc2136-zone=${DOMAIN}
       - --rfc2136-tsig-secret-alg=hmac-sha256
       # - --rfc2136-axfr
 

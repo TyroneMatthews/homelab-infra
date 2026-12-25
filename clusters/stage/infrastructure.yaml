@@ -45,6 +45,22 @@ spec:
   dependsOn:
     - name: stage-infra-crds
     - name: stage-infra-secrets
+  # Fill in ${NAME} placeholders from the encrypted cluster-vars Secret.
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-vars
+  # Leave Secrets as they are: a password containing ${ would be rewritten.
+  patches:
+    - target:
+        kind: Secret
+      patch: |-
+        apiVersion: v1
+        kind: Secret
+        metadata:
+          name: all
+          annotations:
+            kustomize.toolkit.fluxcd.io/substitute: disabled
   interval: 10m
   retryInterval: 2m
   timeout: 10m
@@ -64,6 +80,22 @@ metadata:
 spec:
   dependsOn:
     - name: stage-infra-controllers
+  # Fill in ${NAME} placeholders from the encrypted cluster-vars Secret.
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-vars
+  # Leave Secrets as they are: a password containing ${ would be rewritten.
+  patches:
+    - target:
+        kind: Secret
+      patch: |-
+        apiVersion: v1
+        kind: Secret
+        metadata:
+          name: all
+          annotations:
+            kustomize.toolkit.fluxcd.io/substitute: disabled
   interval: 10m
   retryInterval: 2m
   timeout: 5m

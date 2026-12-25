@@ -7,7 +7,7 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`prod-traefik.tmatthews.casa`) && (PathPrefix(`/dashboard`) || PathPrefix(`/api`))
+    - match: Host(`prod-traefik.${DOMAIN}`) && (PathPrefix(`/dashboard`) || PathPrefix(`/api`))
       kind: Rule
       services:
         - name: api@internal
@@ -15,4 +15,4 @@ spec:
       middlewares:
         - name: dashboard-home-only
   tls:
-    secretName: wildcard-tmatthews-casa-tls  # Uncomment when you have a valid TLS secret
+    secretName: wildcard-tls  # Uncomment when you have a valid TLS secret

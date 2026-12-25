@@ -64,7 +64,7 @@ spec:
 
     # internal-gateway
     - toCIDR:
-        - 192.168.40.51/32
+        - ${INTERNAL_GW_IP}/32
       toPorts:
         - ports:
             - {port: "443", protocol: TCP}

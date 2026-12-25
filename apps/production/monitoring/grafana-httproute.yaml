@@ -10,7 +10,7 @@ spec:
       sectionName: https
   
   hostnames:
-    - grafana.tmatthews.casa
+    - grafana.${DOMAIN}
   
   rules:
     - matches:
