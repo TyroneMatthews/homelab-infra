@@ -52,7 +52,7 @@ Infra, apps, and config all live in Git so changes can be reviewed, reproduced, 
 
 Flux watches this repo (Git is the source of truth) and reconciles it against the cluster, applying infrastructure first, then apps.
 
-Internal traffic goes through the internal Cilium Gateway. External traffic comes in over Cloudflare Tunnel to a separate public Cilium Gateway, and only the apps with a public route are reachable that way. Admin pages that sit on port 8443 are limited to the home network. Traefik is also deployed, with its dashboard restricted to the home network. Service IPs are advertised internally over BGP.
+Internal traffic goes through the internal Cilium Gateway. External traffic comes in over Cloudflare Tunnel to a separate public Cilium Gateway, and only the apps with a public route are reachable that way. Admin pages are limited to the home network. Traefik is also deployed, with its dashboard restricted to the home network. Service IPs are advertised internally over BGP.
 
 Secrets are encrypted using SOPS and age prior to commit, with Flux decrypting them at reconcile time. No plaintext secrets ever hit the repository. Gitleaks validates that no unencrypted secrets enter the repo before anything is committed.
 
