@@ -52,6 +52,28 @@ spec:
         - ports:
             - {port: "8000", protocol: TCP}
 
+    # DNS inspection, required by toFQDNs below
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - {port: "53", protocol: ANY}
+          rules:
+            dns:
+              - matchPattern: "*"
+
+    # Google sign-in source: discovery, token, user info and signing keys
+    - toFQDNs:
+        - matchName: accounts.google.com
+        - matchName: oauth2.googleapis.com
+        - matchName: openidconnect.googleapis.com
+        - matchName: www.googleapis.com
+      toPorts:
+        - ports:
+            - {port: "443", protocol: TCP}
+
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
