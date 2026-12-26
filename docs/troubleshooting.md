@@ -2,6 +2,30 @@
 
 Problems found in the homelab, newest first, with the commands that found each cause. Dead ends are left out.
 
+## 2026-12-26: Authentik can't reach Google when adding it as a sign-in source
+
+**Symptom:** Saving the source showed `Oidc well known url: ... Failed to establish a new connection: [Errno 101] Network is unreachable`.
+
+**Cause:** Authentik's network policy allowed no internet traffic. The "unreachable" wording is probably from the IPv6 attempt, as the cluster is IPv4 only.
+
+**Commands that found it:**
+
+1. Look for dropped traffic from Authentik.
+
+   ```sh
+   hubble observe -P --since 1h --from-namespace authentik --verdict DROPPED
+   ```
+
+   Showed `Policy denied` to internet addresses on port 443.
+
+2. Check which IP families the cluster has.
+
+   ```sh
+   kubectl get cm -n kube-system cilium-config -o jsonpath='ipv4={.data.enable-ipv4} ipv6={.data.enable-ipv6}{"\n"}'
+   ```
+
+**Fix:** Allowed Google's sign-in hosts on port 443 in `apps/production/authentik/network-policy.yaml`. Not yet confirmed.
+
 ## 2026-12-24: Longhorn can't connect to the NAS for backups
 
 **Symptom:** The backup target showed `available=false`.
