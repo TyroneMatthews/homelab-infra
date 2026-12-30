@@ -24,6 +24,8 @@ spec:
         fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
+        sysctls:
+          - {name: net.ipv4.ip_unprivileged_port_start, value: "53"}
       containers:
         - name: technitium
           # Set this to the exact version the NAS runs; cluster nodes must match.
@@ -32,7 +34,6 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
-              add: [NET_BIND_SERVICE]
           env:
             - name: DNS_SERVER_DOMAIN # only read on first start
               value: k8s.dns.home.arpa
