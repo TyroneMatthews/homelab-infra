@@ -1,0 +1,49 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: technitium
+spec:
+  endpointSelector:
+    matchLabels:
+      app: technitium
+
+  ingress:
+    # DNS traffic from the world and cluster
+    - fromEntities:
+        - world
+        - cluster
+      toPorts:
+        - ports:
+            - {port: "53", protocol: ANY}
+
+    # Cluster sync from NAS instance
+    - fromEntities:
+        - world
+      toPorts:
+        - ports:
+            - {port: "53443", protocol: TCP}
+
+    # Admin console access from home network
+    - fromEntities:
+        - host
+        - ingress
+      toPorts:
+        - ports:
+            - {port: "5380", protocol: TCP}
+
+  egress:
+    #  Technitium DNS traffic to the world
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - {port: "53", protocol: ANY}
+            - {port: "853", protocol: ANY}
+
+    # Cluster sync to NAS instance
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - {port: "53443", protocol: TCP}
+  

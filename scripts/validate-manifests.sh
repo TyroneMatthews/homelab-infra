@@ -12,7 +12,7 @@ KC=(kubeconform -strict -summary -ignore-missing-schemas -skip Secret
 # Stand-ins for the values Flux fills in from the cluster-vars Secret.
 substitute() {
   sed -e 's/\${DOMAIN}/example.com/g' \
-      -e 's/\${\(TRAEFIK_IP\|INTERNAL_GW_IP\|PUBLIC_GW_IP\|HOME_SUBNET\|LB_POOL_START\|LB_POOL_STOP\)}/192.0.2.1/g'
+      -e 's/\${\(TRAEFIK_IP\|INTERNAL_GW_IP\|PUBLIC_GW_IP\|HOME_SUBNET\|LB_POOL_START\|LB_POOL_STOP\|TECHNITIUM_IP\)}/192.0.2.1/g'
 }
 rendered_file=$(mktemp)
 build_error=$(mktemp)

@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: technitium
+  labels:
+    app: technitium
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # the data volume attaches to one node at a time
+  selector:
+    matchLabels:
+      app: technitium
+  template:
+    metadata:
+      labels:
+        app: technitium
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000    # the image defaults to root (Dockerfile)
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+        sysctls:
+          - {name: net.ipv4.ip_unprivileged_port_start, value: "53"}
+      containers:
+        - name: technitium
+          # Set this to the exact version the NAS runs; cluster nodes must match.
+          image: technitium/dns-server:15.6.2
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: DNS_SERVER_DOMAIN # only read on first start
+              value: k8s.dns.home.arpa
+          ports:
+            - {name: dns-udp, containerPort: 53, protocol: UDP}
+            - {name: dns-tcp, containerPort: 53, protocol: TCP}
+            - {name: web, containerPort: 5380, protocol: TCP}
+            - {name: web-tls, containerPort: 53443, protocol: TCP}
+          readinessProbe:
+            tcpSocket: {port: 53}
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /etc/dns
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: technitium-data
