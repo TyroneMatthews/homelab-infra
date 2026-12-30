@@ -1,0 +1,29 @@
+# What the network uses: DNS, plus 53443 for cluster sync with the NAS.
+apiVersion: v1
+kind: Service
+metadata:
+  name: technitium-dns
+  labels:
+    bgp-advertise: "production"
+  annotations:
+    lbipam.cilium.io/ips: "${TECHNITIUM_IP}"
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local # keeps real client IPs in the query log
+  selector:
+    app: technitium
+  ports:
+    - {name: dns-udp, port: 53, targetPort: 53, protocol: UDP}
+    - {name: dns-tcp, port: 53, targetPort: 53, protocol: TCP}
+    - {name: web-tls, port: 53443, targetPort: 53443, protocol: TCP}
+---
+# Admin console, reached through the internal gateway only.
+apiVersion: v1
+kind: Service
+metadata:
+  name: technitium-web
+spec:
+  selector:
+    app: technitium
+  ports:
+    - {name: web, port: 5380, targetPort: 5380, protocol: TCP}
