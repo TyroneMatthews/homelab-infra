@@ -32,6 +32,7 @@ spec:
           image: technitium/dns-server:15.6.2
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
           env:
@@ -56,6 +57,8 @@ spec:
               mountPath: /etc/dns
             - name: logs # the non-root user can't create this itself
               mountPath: /var/log/technitium
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -63,3 +66,5 @@ spec:
         - name: logs
           emptyDir:
             sizeLimit: 500Mi
+        - name: tmp
+          emptyDir: {}
