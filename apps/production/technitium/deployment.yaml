@@ -54,7 +54,12 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /etc/dns
+            - name: logs # the non-root user can't create this itself
+              mountPath: /var/log/technitium
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: technitium-data
+        - name: logs
+          emptyDir:
+            sizeLimit: 500Mi
